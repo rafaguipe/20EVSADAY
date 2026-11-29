@@ -348,6 +348,12 @@ const AboutCardLogo = styled.img`
   }
 `;
 
+const GpcCardLogo = styled(AboutCardLogo)`
+  height: 110px;
+  @media (max-width: 768px) { height: 90px; }
+  @media (max-width: 480px) { height: 75px; }
+`;
+
 const AboutCardTitle = styled.h3`
   font-family: var(--app-font);
   font-size: 16px;
@@ -741,7 +747,7 @@ const Home = () => {
           
           <AboutCard>
             <AboutCardHeader>
-              <AboutCardLogo src="/assets/logo_gpc.jpg" alt="GPC Negócios Evolutivos" />
+              <GpcCardLogo src="/assets/logo_gpc.jpg" alt="GPC Negócios Evolutivos" />
               <AboutCardTitle>GPC Negócios Evolutivos</AboutCardTitle>
             </AboutCardHeader>
             <AboutCardText>{gpcText}</AboutCardText>
