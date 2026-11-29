@@ -254,7 +254,7 @@ Com uma equipe de pesquisadores e voluntários comprometidos, trabalhamos para d
 
       <TextEditorGrid>
         <EditorCard>
-          <EditorTitle>🎮 GPC Negócios Evolutivos</EditorTitle>
+          <EditorTitle>GPC Negócios Evolutivos</EditorTitle>
           <TextArea
             placeholder="Digite aqui o texto sobre GPC Negócios Evolutivos..."
             value={gpcText}
