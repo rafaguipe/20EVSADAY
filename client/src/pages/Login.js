@@ -156,13 +156,11 @@ const LinkText = styled.div`
 `;
 
 const StyledLink = styled(Link)`
-  color: #ffffff;
-  text-decoration: none;
+  color: var(--app-accent);
+  text-decoration: underline;
+  font-weight: 600;
   margin-left: 5px;
-  
-  &:hover {
-    color: #6a6a6a;
-  }
+  &:hover, &:focus-visible { color: var(--app-text); }
 `;
 
 const ErrorMessage = styled.div`
@@ -268,19 +266,21 @@ const Login = () => {
     setError('');
     setShowResendButton(false);
 
-    const result = await login(formData.email, formData.password);
-    
-    if (result.success) {
-      navigate('/dashboard');
-    } else {
-      setError(result.error);
-      if (result.error.message.includes('Email not confirmed')) {
-        setShowResendButton(true);
-        toast.error('❌ E-mail não confirmado! Verifique sua caixa de entrada ou clique em "Reenviar confirmação".');
+    try {
+      const result = await login(formData.email.trim(), formData.password);
+      if (result.success) {
+        navigate('/dashboard');
+      } else {
+        const message = typeof result.error === 'string' ? result.error : result.error?.message || '';
+        const unconfirmed = /email not confirmed/i.test(message);
+        setShowResendButton(unconfirmed);
+        setError(unconfirmed ? 'E-mail não confirmado. Verifique sua caixa de entrada.' : /invalid login credentials/i.test(message) ? 'E-mail ou senha incorretos.' : 'Não foi possível entrar. Tente novamente.');
       }
+    } catch {
+      setError('Não foi possível entrar. Tente novamente.');
+    } finally {
+      setLoading(false);
     }
-    
-    setLoading(false);
   };
 
   return (
@@ -330,6 +330,7 @@ const Login = () => {
           {showResendButton && (
             <div style={{ textAlign: 'center', marginTop: '10px' }}>
               <ResendButton
+                type="button"
                 onClick={handleResendConfirmation}
                 disabled={loading}
               >
