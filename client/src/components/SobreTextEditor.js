@@ -263,7 +263,7 @@ Com uma equipe de pesquisadores e voluntários comprometidos, trabalhamos para d
         </EditorCard>
 
         <EditorCard>
-          <EditorTitle>🏛️ IC Liderare</EditorTitle>
+          <EditorTitle>IC Liderare</EditorTitle>
           <TextArea
             placeholder="Digite aqui o texto sobre IC Liderare..."
             value={liderareText}
