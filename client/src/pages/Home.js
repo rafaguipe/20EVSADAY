@@ -742,7 +742,7 @@ const Home = () => {
           <AboutCard>
             <AboutCardHeader>
               <AboutCardLogo src="/assets/logo_jogos_evolutivos.png" alt="GPC Negócios Evolutivos" />
-              <AboutCardTitle>🎮 GPC Negócios Evolutivos</AboutCardTitle>
+              <AboutCardTitle>GPC Negócios Evolutivos</AboutCardTitle>
             </AboutCardHeader>
             <AboutCardText>{gpcText}</AboutCardText>
           </AboutCard>
