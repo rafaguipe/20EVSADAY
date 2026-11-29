@@ -558,7 +558,7 @@ const Home = () => {
       if (gpcError) {
         console.error('Erro ao carregar texto GPC:', gpcError);
       } else {
-        setGpcText(gpcData || 'Texto sobre GPC Jogos Evolutivos não configurado.');
+        setGpcText(gpcData || 'Texto sobre GPC Negócios Evolutivos não configurado.');
       }
 
       // Carregar texto sobre Liderare
@@ -741,8 +741,8 @@ const Home = () => {
           
           <AboutCard>
             <AboutCardHeader>
-              <AboutCardLogo src="/assets/logo_jogos_evolutivos.png" alt="GPC Jogos Evolutivos" />
-              <AboutCardTitle>🎮 GPC Jogos Evolutivos</AboutCardTitle>
+              <AboutCardLogo src="/assets/logo_jogos_evolutivos.png" alt="GPC Negócios Evolutivos" />
+              <AboutCardTitle>🎮 GPC Negócios Evolutivos</AboutCardTitle>
             </AboutCardHeader>
             <AboutCardText>{gpcText}</AboutCardText>
           </AboutCard>
