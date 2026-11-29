@@ -750,7 +750,7 @@ const Home = () => {
           <AboutCard>
             <AboutCardHeader>
               <AboutCardLogo src="/assets/Liderare.png" alt="IC Liderare" />
-              <AboutCardTitle>🏛️ IC Liderare</AboutCardTitle>
+              <AboutCardTitle>IC Liderare</AboutCardTitle>
             </AboutCardHeader>
             <AboutCardText>{liderareText}</AboutCardText>
           </AboutCard>
