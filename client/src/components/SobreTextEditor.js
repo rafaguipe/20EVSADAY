@@ -179,7 +179,7 @@ const SobreTextEditor = () => {
         .rpc('set_system_setting', {
           p_key: 'sobre_gpc_text',
           p_value: gpcText,
-          p_description: 'Texto sobre GPC Jogos Evolutivos na aba Sobre'
+          p_description: 'Texto sobre GPC Negócios Evolutivos na aba Sobre'
         });
 
       if (gpcError) {
@@ -221,7 +221,7 @@ const SobreTextEditor = () => {
       return;
     }
 
-    setGpcText(`GPC Jogos Evolutivos é uma iniciativa dedicada ao desenvolvimento de jogos que promovem a evolução da consciência através da ludologia interassistencial.
+    setGpcText(`GPC Negócios Evolutivos é uma iniciativa dedicada ao desenvolvimento de jogos que promovem a evolução da consciência através da ludologia interassistencial.
 
 Nossos jogos são desenvolvidos com base nos princípios da Conscienciologia, buscando integrar diversão e autopesquisa de forma harmoniosa.
 
@@ -254,9 +254,9 @@ Com uma equipe de pesquisadores e voluntários comprometidos, trabalhamos para d
 
       <TextEditorGrid>
         <EditorCard>
-          <EditorTitle>🎮 GPC Jogos Evolutivos</EditorTitle>
+          <EditorTitle>🎮 GPC Negócios Evolutivos</EditorTitle>
           <TextArea
-            placeholder="Digite aqui o texto sobre GPC Jogos Evolutivos..."
+            placeholder="Digite aqui o texto sobre GPC Negócios Evolutivos..."
             value={gpcText}
             onChange={(e) => setGpcText(e.target.value)}
           />
