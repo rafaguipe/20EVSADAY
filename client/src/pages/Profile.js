@@ -27,10 +27,10 @@ const Profile = () => {
   const [profile, setProfile] = useState(null);
   const [savingRanking, setSavingRanking] = useState(false);
   const saveRanking = async (enabled) => {
-    if (!user || !profile || savingRanking) return;
+    if (!user || !profile?.id || profile.user_id !== user.id || savingRanking) return;
     setSavingRanking(true);
     try {
-      const { data, error } = await supabase.from('profiles').update({ranking_enabled: enabled}).eq('user_id', user.id).select('ranking_enabled').single();
+      const { data, error } = await supabase.from('profiles').update({ranking_enabled: enabled}).eq('id', profile.id).eq('user_id', user.id).select('ranking_enabled').single();
       if (error) throw error;
       setProfile(prev => ({...prev, ranking_enabled: data.ranking_enabled}));
       window.dispatchEvent(new CustomEvent('ranking-preference-changed', {detail: {userId: user.id, enabled: data.ranking_enabled}}));
