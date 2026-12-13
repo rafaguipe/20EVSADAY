@@ -16,6 +16,7 @@ import Profile from './pages/Profile';
 import Dev from './pages/Dev';
 import Estatisticas from './pages/Estatisticas';
 import Mapa from './pages/Mapa';
+import GeoTerms from './pages/GeoTerms';
 import LoadingSpinner from './components/LoadingSpinner';
 import Sinaletica from './pages/Sinaletica';
 
@@ -171,6 +172,7 @@ function App() {
                   </ProtectedRoute>
                 } 
               />
+              <Route path="/termos-geograficos" element={<GeoTerms />} />
               <Route path="/mapa" element={<ProtectedRoute><Mapa /></ProtectedRoute>} />
               <Route 
                 path="/profile" 
