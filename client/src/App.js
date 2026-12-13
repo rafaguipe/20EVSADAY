@@ -15,6 +15,7 @@ import Badges from './pages/Badges';
 import Profile from './pages/Profile';
 import Dev from './pages/Dev';
 import Estatisticas from './pages/Estatisticas';
+import Mapa from './pages/Mapa';
 import LoadingSpinner from './components/LoadingSpinner';
 import Sinaletica from './pages/Sinaletica';
 
@@ -170,6 +171,7 @@ function App() {
                   </ProtectedRoute>
                 } 
               />
+              <Route path="/mapa" element={<ProtectedRoute><Mapa /></ProtectedRoute>} />
               <Route 
                 path="/profile" 
                 element={
