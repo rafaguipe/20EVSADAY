@@ -5,6 +5,7 @@ import { useSync } from '../contexts/SyncContext';
 import { useEVTimer } from '../contexts/EVTimerContext';
 import toast from 'react-hot-toast';
 import styled from 'styled-components';
+import { useTheme } from '../contexts/ThemeContext';
 import SoundEffect from '../components/SoundEffect';
 import BadgeNotification from '../components/BadgeNotification';
 import { Link } from 'react-router-dom';
@@ -61,6 +62,7 @@ const escalaAutoqualificacao = [
 ];
 
 const Dashboard = () => {
+  const { themeName } = useTheme();
   const { user } = useAuth();
   const [dailyGoal, setDailyGoal] = useState(20);
   useEffect(() => {
@@ -577,12 +579,13 @@ const Dashboard = () => {
             const segments = Math.min(dailyGoal, 40);
             const angle = i * 2 * Math.PI / segments;
             const filled = i < Math.floor(Math.min(stats.today_evs / dailyGoal, 1) * segments);
-            return <circle key={i} cx={110 + 92 * Math.sin(angle)} cy={110 - 92 * Math.cos(angle)} r={segments > 30 ? 4 : 6} fill={filled ? 'var(--app-accent)' : 'var(--app-border)'} stroke={filled ? 'none' : 'var(--app-text)'} strokeOpacity={0.22} />;
+            return <circle key={i} cx={110 + 92 * Math.sin(angle)} cy={110 - 92 * Math.cos(angle)} r={segments > 30 ? 4 : 6} fill={filled ? (themeName === 'dark' ? '#79d98a' : 'var(--app-accent)') : 'var(--app-border)'} stroke={filled ? 'none' : 'var(--app-text)'} strokeOpacity={0.22} />;
           })}
-          <text x="110" y="104" textAnchor="middle" fontSize="38" fontWeight="650" fill="var(--app-text)">{stats.today_evs}</text>
-          <text x="110" y="128" textAnchor="middle" fontSize="14" fill="var(--app-text)">de {dailyGoal} EVs</text>
-          <text x="110" y="150" textAnchor="middle" fontSize="12" fill="var(--app-text)">{Math.round(stats.today_evs / dailyGoal * 100)}% da meta diária</text>
+          <text x="110" y="104" textAnchor="middle" fontSize={themeName === 'dark' ? 30 : 38} fontWeight="650" fill="var(--app-text)">{stats.today_evs}</text>
+          <text x="110" y="128" textAnchor="middle" fontSize={themeName === 'dark' ? 10 : 14} fill="var(--app-text)">de {dailyGoal} EVs</text>
+          {themeName !== 'dark' && <text x="110" y="150" textAnchor="middle" fontSize="12" fill="var(--app-text)">{Math.round(stats.today_evs / dailyGoal * 100)}% da meta diária</text>}
         </svg>
+        {themeName === 'dark' && <p style={{margin:0,fontSize:12,lineHeight:1.8,color:'#a9e6ad'}}>{Math.round(stats.today_evs / dailyGoal * 100)}% da meta diária</p>}
         <p style={{margin:0,fontWeight:600}}>{stats.today_evs >= dailyGoal ? 'Meta diária alcançada!' : 'Faltam ' + (dailyGoal - stats.today_evs) + ' EVs para sua meta'}</p>
         <SummaryGrid>
           <SummaryItem><strong>{stats.total_evs}</strong><span>EVs acumulados</span></SummaryItem>
