@@ -16,14 +16,14 @@ export default function GeoConsent({invite=false}) {
   });
   return ()=>{active=false;};
  },[user]);
- if(!user || !pref || pref.userId!==user.id || (invite && pref.decided)) return null;
+ if(!user || !pref || pref.userId!==user.id || (invite && pref.decided && pref.version==='2026-12-v3')) return null;
  async function save(enabled){
   setBusy(true);setError('');
   try {
    if(enabled && !(await requestGeoCell())){setError('Localização indisponível ou não autorizada. Você pode tentar novamente no Perfil.');return;}
    const {error}=await supabase.rpc('set_ev_geo_preference',{p_enabled:enabled,p_version:'2026-12-v3'});
    if(error) throw error;
-   setPref(p=>({...p,enabled,decided:true}));
+   setPref(p=>({...p,enabled,decided:true,version:'2026-12-v3'}));
    window.dispatchEvent(new Event('ev-geo-preference-changed'));
   } catch(e){setError('Não foi possível salvar sua escolha. Tente novamente.');}
   finally{setBusy(false);}
@@ -37,7 +37,7 @@ export default function GeoConsent({invite=false}) {
  {!invite && <button disabled={busy} onClick={async()=>{
  if(!window.confirm('Excluir definitivamente seu histórico geográfico, preservando os EVs?')) return;
  setBusy(true);setError('');
- try {const {error}=await supabase.rpc('delete_my_ev_geo_history');if(error)throw error;}
+ try {const {error}=await supabase.rpc('delete_my_ev_geo_history');if(error)throw error;window.dispatchEvent(new Event('ev-geo-preference-changed'));}
  catch(e){setError('Não foi possível excluir o histórico.');}
  finally{setBusy(false);}
  }}>Excluir meu histórico geográfico</button>}
