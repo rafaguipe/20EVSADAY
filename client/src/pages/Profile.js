@@ -1,3 +1,4 @@
+import GeoConsent from '../components/GeoConsent';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../supabaseClient';
@@ -636,6 +637,7 @@ const Profile = () => {
   return (
     <Container>
       <Title>Configurações</Title>
+      <GeoConsent />
 
       <Grid>
         <Card>
