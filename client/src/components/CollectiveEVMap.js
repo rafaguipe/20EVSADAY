@@ -39,8 +39,8 @@ export default function CollectiveEVMap(){
  <h3>O EV conecta o mundo</h3>
  <p>Visualização coletiva de regiões aproximadas. Disponível apenas para participantes da pesquisa geográfica.</p>
  {!current?<p>Carregando...</p>:current.status==='disabled'?<p>Ative a participação geográfica no Perfil para acessar o mapa coletivo.</p>:current.status==='unavailable'?<p>Mapa coletivo temporariamente indisponível.</p>:<>
- <label>Período: <select value={period} onChange={e=>setPeriod(e.target.value)}><option value="all">Histórico completo</option><option value="24h">Dia anterior (UTC)</option></select></label>
- <EVWorldMap rows={current.rows}/>
+ <label>Período: <select style={{maxWidth:"100%",minHeight:44,fontSize:16}} value={period} onChange={e=>setPeriod(e.target.value)}><option value="all">Histórico completo</option><option value="24h">Dia anterior (UTC)</option></select></label>
+ <EVWorldMap collective rows={current.rows}/>
  {!current.rows.length&&<p>Nenhuma região disponível para exibição neste período.</p>}
  <p>Contagens aproximadas, limitadas por participante e arredondadas, atualizadas diariamente. Regiões com dados insuficientes são omitidas. Os valores não representam o total exato de EVs.</p>
  </>}

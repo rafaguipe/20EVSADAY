@@ -26,3 +26,9 @@ Quatro participantes com nove EVs somados e um quinto com um EV podem tornar vis
 - [ ] Ensaiar em banco descartável compatível com public.evs e auth.users. Executar psql -f supabase/world-map-install.psql. Cada arquivo confirma sua transação. Se houver falha, inspecionar a última etapa antes de retomar. Não repetir sobre homologação instalada.
 - [ ] Registrar backup, SHA anterior, destino e aprovação explícita antes de qualquer mudança em produção. Verificar pg_cron em UTC, aplicar instalação, conferir permissões e só então liberar frontend aprovado.
 - [ ] Para pausa após instalação completa, executar supabase/world-map-pause.sql e restaurar frontend anterior. Preserva acesso pessoal e gestão da preferência no banco. Verificar bloqueio de gravação e leitura coletiva, continuidade de EVs e ausência do job. Para reativar após revisão, restaurar EXECUTE das duas funções apenas para authenticated e reagendar com world-map-cron-proposed.sql.
+
+### Evidências em 13/12/2026
+- Preview autenticado do commit 10008e0. Navegação, filtros e controles funcionaram. O dispositivo remoto não forneceu posição. Não foram registrados EVs na conta.
+- Demonstração isolada a0c7149 em qa/ev-map-widths-20261213, sem cliente de banco. Não integrar essa branch. Contêineres de 320, 390 e 1024 px sem transbordamento, três linhas por tabela. Para 40, 20 e 10 EVs, quadrados dos raios 484, 242 e 121. Pendente aparelho real.
+- Reproduzida invalidação global após DELETE sem linhas. Em staging, ev_geo_preserve_release_on_empty_history preserva a divulgação em exclusões vazias. O teste scripts/test-world-map-staging.sql verifica também invalidação real e retirada de consentimento. Usar apenas em base isolada com rollback.
+- A correção não elimina inferência entre divulgações nem a indisponibilidade após retirada efetiva.

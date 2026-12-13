@@ -21,10 +21,7 @@ export default function GeoConsent({invite=false}) {
  async function save(enabled){
   setBusy(true);setError('');setNotice('');
   try {
-   if(enabled && !(await requestGeoCell())){
-    setError('Não foi possível confirmar a localização. Confira a permissão do navegador e tente novamente ou continue sem participar.');
-    return;
-   }
+   if(enabled && !(await requestGeoCell(setError)))return;
    const {error}=await supabase.rpc('set_ev_geo_preference',{p_enabled:enabled,p_version:'2026-12-v3'});
    if(error) throw error;
    setPref(p=>({...p,enabled,decided:true,version:'2026-12-v3'}));
@@ -48,7 +45,7 @@ export default function GeoConsent({invite=false}) {
  <div style={{display:'flex',flexWrap:'wrap',gap:10,marginTop:16}}>
  {pref.enabled?<button type="button" style={secondary} disabled={busy} onClick={()=>save(false)}>Desativar participação</button>:<button type="button" style={primary} disabled={busy} onClick={()=>save(true)}>{busy?'Salvando...':'Participar e continuar'}</button>}
  {invite && !pref.enabled && <button type="button" style={secondary} disabled={busy} onClick={()=>save(false)}>Continuar sem participar</button>}
- {!invite && pref.enabled && <button type="button" style={secondary} disabled={busy} onClick={async()=>{setBusy(true);setError('');setNotice('');try{if(!await requestGeoCell())setError('Localização indisponível. Verifique a permissão do navegador.');else setNotice('Localização disponível neste dispositivo.');}finally{setBusy(false);}}}>Verificar localização</button>}
+ {!invite && pref.enabled && <button type="button" style={secondary} disabled={busy} onClick={async()=>{setBusy(true);setError('');setNotice('');try{if(await requestGeoCell(setError))setNotice('Localização disponível neste dispositivo.');}finally{setBusy(false);}}}>Verificar localização</button>}
  {!invite && <button type="button" style={secondary} disabled={busy} onClick={async()=>{
  if(!window.confirm('Excluir definitivamente seu histórico geográfico, preservando os EVs?')) return;
  setBusy(true);setError('');setNotice('');

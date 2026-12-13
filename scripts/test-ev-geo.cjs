@@ -26,6 +26,12 @@ const {captureEVCell,saveEVCell,requestGeoCell}=new Function('navigator','supaba
   assert.deepEqual(await requestGeoCell(),result);
  }
  nav.geolocation.getCurrentPosition=(_,fail)=>fail();assert.equal(await captureEVCell(),null);
+ for(const [code,word] of [[1,'bloqueada'],[2,'indisponível'],[3,'esgotado']]){
+  nav.geolocation.getCurrentPosition=(_,fail)=>fail({code});
+  let reason='';
+  assert.equal(await requestGeoCell(msg=>{reason=msg}),null);
+  assert.ok(reason.includes(word));
+ }
  api.rpc=async()=>{throw Error()};assert.equal(await captureEVCell(),null);
  await saveEVCell(9,Promise.resolve({lat:1,lon:1}));
  console.log('geo checks passed');

@@ -1,15 +1,23 @@
 import {supabase} from '../supabaseClient';
 
-export function requestGeoCell(){
+export function requestGeoCell(onFailure=()=>{}){
  return new Promise(done=>{
-  const timer=setTimeout(()=>done(null),15000);
-  const resolve=value=>{clearTimeout(timer);done(value);};
-  if(!navigator.geolocation){resolve(null);return;}
-  navigator.geolocation.getCurrentPosition(({coords})=>{
+  let finished=false;
+  const timer=setTimeout(()=>fail(3),15000);
+  const resolve=value=>{if(finished)return;finished=true;clearTimeout(timer);done(value);};
+  function fail(code){
+   if(finished)return;
+   resolve(null);
+   onFailure(code===1?'Localização bloqueada. Permita o acesso nas configurações do site.':
+    code===3?'Tempo esgotado ao buscar a localização. Tente novamente.':
+    'Localização indisponível. Confira se o serviço de localização do dispositivo está ativo.');
+  }
+  if(!navigator.geolocation){fail(2);return;}
+  try {navigator.geolocation.getCurrentPosition(({coords})=>{
    const {latitude,longitude}=coords;
-   if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180){resolve(null);return;}
+   if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180){fail(2);return;}
    resolve({lat:Math.max(0,Math.min(35,Math.floor((latitude+90)/5))),lon:Math.max(0,Math.min(71,Math.floor((longitude+180)/5)))});
-  },()=>resolve(null),{enableHighAccuracy:false,timeout:8000,maximumAge:0});
+  },error=>fail(error?.code),{enableHighAccuracy:false,timeout:8000,maximumAge:0});} catch {fail(2);}
  }).catch(()=>null);
 }
 

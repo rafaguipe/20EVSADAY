@@ -27,10 +27,15 @@ begin
  perform ev_geo.refresh_collective_release();
  select ev_count into n from public.get_collective_ev_geo('24h') where lat_cell=1 and lon_cell=2;
  if n is distinct from 10 then raise exception 'threshold'; end if;
+ delete from ev_geo.contributions where false;
+ delete from ev_geo.preferences where false;
+ if not exists(select from ev_geo.collective_release) then raise exception 'empty delete invalidated release'; end if;
  perform public.set_ev_geo_preference(false,'2026-12-v3');
  if exists(select from ev_geo.collective_release) then raise exception 'stale release'; end if;
  if not exists(select from public.get_my_ev_geo('all')) then raise exception 'lost history'; end if;
+ insert into ev_geo.collective_release values ('all',2,3,10,now());
  perform public.delete_my_ev_geo_history();
+ if exists(select from ev_geo.collective_release) then raise exception 'real delete failed to invalidate'; end if;
  if exists(select from public.get_my_ev_geo('all')) or (select count(*) from public.evs where user_id=u)<>2 then raise exception 'deletion'; end if;
  perform set_config('request.jwt.claim.sub',first_uid::text,true);
  if not exists(select from public.get_my_ev_geo('all')) then raise exception 'other history'; end if;
