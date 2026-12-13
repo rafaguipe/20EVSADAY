@@ -7,6 +7,8 @@ export default function PersonalEVMap(){
  const {user}=useAuth();
  const [period,setPeriod]=useState('all');
  const [result,setResult]=useState(null);
+ const [revision,setRevision]=useState(0);
+ useEffect(()=>{const refresh=()=>{setResult(null);setRevision(n=>n+1);};window.addEventListener('ev-geo-preference-changed',refresh);return ()=>window.removeEventListener('ev-geo-preference-changed',refresh);},[]);
  useEffect(()=>{
   let active=true;
   setResult(null);
@@ -14,7 +16,7 @@ export default function PersonalEVMap(){
    if(active)setResult({userId:user.id,period,rows:error?[]:data||[],error:!!error});
   }).catch(()=>{if(active)setResult({userId:user.id,period,rows:[],error:true});});
   return ()=>{active=false;};
- },[user?.id,period]);
+ },[user?.id,period,revision]);
  const current=result?.userId===user?.id&&result?.period===period?result:null;
  const rows=current?.rows||[];
  return <section style={{marginTop:20,color:'var(--app-text)'}}>
