@@ -26,7 +26,7 @@ export default function GeoConsent({invite=false}) {
    setPref(p=>({...p,enabled,decided:true,version:'2026-12-v5'}));
    window.dispatchEvent(new Event('ev-geo-preference-changed'));
    if(enabled) void requestGeoCell();
-  } catch(e){setError('Não foi possível salvar sua escolha. Tente novamente.');}
+  } catch(e){console.error('Geo consent RPC failed',e);setError('Não foi possível salvar sua escolha. '+(e?.code ? 'Código: '+e.code+'. ' : '')+(e?.message || 'Tente novamente.'));}
   finally{setBusy(false);}
  }
  const buttonStyle={padding:'12px 16px',borderRadius:10,font:'inherit',fontWeight:600,cursor:busy?'wait':'pointer',minHeight:44,border:'1px solid var(--app-border)'};
