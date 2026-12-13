@@ -13,5 +13,6 @@ and (select count(*)=1 and coalesce(bool_and(p.ranking_enabled),false) from publ
 group by e.user_id order by count(*) desc,sum(e.score) desc,e.user_id
 $$;
 revoke all on function public.get_ev_leaderboard(timestamptz) from public, anon;
-grant execute on function public.get_ev_leaderboard(timestamptz) to authenticated, service_role;
+grant execute on function public.get_ev_leaderboard(timestamptz) to authenticated;
+grant update (ranking_enabled) on public.profiles to authenticated;
 commit;
