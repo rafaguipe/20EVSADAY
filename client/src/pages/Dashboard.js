@@ -1,4 +1,5 @@
 import {captureEVCell,saveEVCell} from '../components/evGeo';
+import CollectiveEVMap from '../components/CollectiveEVMap';
 import GeoConsent from '../components/GeoConsent';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
@@ -572,6 +573,7 @@ const Dashboard = () => {
   return (
     <Container>
       <GeoConsent invite />
+      <CollectiveEVMap />
       <EVReminder />
       <Title>Sua prática de hoje</Title>
       
