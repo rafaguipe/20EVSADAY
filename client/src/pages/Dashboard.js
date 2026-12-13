@@ -1,3 +1,4 @@
+import GeoConsent from '../components/GeoConsent';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 import { useAuth } from '../contexts/AuthContext';
@@ -567,6 +568,7 @@ const Dashboard = () => {
 
   return (
     <Container>
+      <GeoConsent invite />
       <EVReminder />
       <Title>Sua prática de hoje</Title>
       
