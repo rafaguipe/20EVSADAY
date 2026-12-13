@@ -88,6 +88,22 @@ const AdminRoute = ({ children }) => {
   return children;
 };
 
+const RankingRoute = ({ children }) => {
+  const { user } = useAuth();
+  const [permission, setPermission] = useState(null);
+  useEffect(() => {
+    let active = true;
+    setPermission(null);
+    if (!user?.id) return;
+    supabase.from('profiles').select('ranking_enabled').eq('user_id', user.id).single()
+      .then(({data,error}) => { if(active) setPermission({userId:user.id, allowed: !error && data?.ranking_enabled === true}); })
+      .catch(() => { if(active) setPermission({userId:user.id, allowed:false}); });
+    return () => { active = false; };
+  }, [user?.id]);
+  if (!permission || permission.userId !== user?.id) return <LoadingSpinner />;
+  return permission.allowed ? children : <Navigate to="/dashboard" replace />;
+};
+
 const GlobalStyle = createGlobalStyle`
   body {
     background: ${({ theme }) => theme.background};
@@ -134,7 +150,7 @@ function App() {
                 path="/leaderboard" 
                 element={
                   <ProtectedRoute>
-                    <Leaderboard />
+                    <RankingRoute><Leaderboard /></RankingRoute>
                   </ProtectedRoute>
                 } 
               />

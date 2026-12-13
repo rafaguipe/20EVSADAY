@@ -25,6 +25,19 @@ const Profile = () => {
   const { user, updateAvatar } = useAuth();
   const { themeName, setThemeName } = useTheme();
   const [profile, setProfile] = useState(null);
+  const [savingRanking, setSavingRanking] = useState(false);
+  const saveRanking = async (enabled) => {
+    if (!user || !profile?.id || profile.user_id !== user.id || savingRanking) return;
+    setSavingRanking(true);
+    try {
+      const { data, error } = await supabase.from('profiles').update({ranking_enabled: enabled}).eq('id', profile.id).eq('user_id', user.id).select('ranking_enabled').single();
+      if (error) throw error;
+      setProfile(prev => ({...prev, ranking_enabled: data.ranking_enabled}));
+      window.dispatchEvent(new CustomEvent('ranking-preference-changed', {detail: {userId: user.id, enabled: data.ranking_enabled}}));
+      toast.success('Preferência de ranking salva.');
+    } catch { toast.error('Não foi possível salvar a preferência.'); }
+    finally { setSavingRanking(false); }
+  };
   const [goalDraft, setGoalDraft] = useState('20');
   const [savingGoal, setSavingGoal] = useState(false);
   useEffect(() => { setGoalDraft(String(profile?.daily_ev_goal ?? 20)); }, [profile?.daily_ev_goal, user?.id]);
@@ -750,6 +763,10 @@ const Profile = () => {
 
         <Card>
           <CardTitle>Ajustes</CardTitle>
+          <div style={{marginBottom:16}}>
+            <label><input type="checkbox" checked={profile?.ranking_enabled === true} disabled={savingRanking || typeof profile?.ranking_enabled !== 'boolean'} onChange={e => saveRanking(e.target.checked)} /> <strong>Participar dos rankings</strong></label>
+            <p>Ao desativar, seus resultados não aparecem em nenhum ranking e você acompanha apenas suas próprias estatísticas, sem visualizar a classificação dos demais.</p>
+          </div>
           <div style={{ marginBottom: 16 }}>
             <label htmlFor="appearance"><strong>Aparência:</strong></label>
             <select id="appearance" value={themeName} onChange={e => setThemeName(e.target.value)} style={{marginLeft:12,padding:10,maxWidth:'100%',font:'inherit'}}>
