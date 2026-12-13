@@ -19,18 +19,25 @@ export default function GeoConsent({invite=false}) {
  async function save(enabled){
   setBusy(true);setError('');
   try {
-   const {error}=await supabase.rpc('set_ev_geo_preference',{p_enabled:enabled,p_version:'2026-12-v1'});
+   const {error}=await supabase.rpc('set_ev_geo_preference',{p_enabled:enabled,p_version:'2026-12-v2'});
    if(error) throw error;
    setPref(p=>({...p,enabled,decided:true}));
   } catch(e){setError('Não foi possível salvar sua escolha. Tente novamente.');}
   finally{setBusy(false);}
  }
  return <section style={{padding:16,border:'1px solid var(--app-border)',borderRadius:12,background:'var(--app-card)',color:'var(--app-text)'}}>
- <h3>Mapa Mundial do Estado Vibracional</h3>
- <p>Compartilhe sua região aproximada durante o registro de EVs para compor estatísticas coletivas. A participação é voluntária e independente do ranking. Nenhum endereço ou coordenada exata será armazenado. Você pode retirar a autorização e excluir suas contribuições geográficas sem perder seus EVs.</p>
+ <h3>O EV conecta o mundo</h3>
+ <p>Autorize sua região aproximada durante o registro de EVs para construir seu mapa pessoal e contribuir para a pesquisa grupal. O mapa coletivo não exibe sua identidade. Nenhum endereço ou coordenada exata será armazenado. Você pode alterar sua escolha no Perfil a qualquer momento.</p>
  <p>Participação: {pref.enabled?'ativada':'desativada'}</p>
- {pref.enabled?<button disabled={busy} onClick={()=>save(false)}>Desativar e excluir contribuições geográficas</button>:<button disabled={busy} onClick={()=>save(true)}>Sim, quero contribuir</button>}
- {invite && !pref.enabled && <button disabled={busy} onClick={()=>save(false)}>Agora não</button>}
+ {pref.enabled?<button disabled={busy} onClick={()=>save(false)}>Desativar geolocalização</button>:<button disabled={busy} onClick={()=>save(true)}>Continuar e autorizar localização</button>}
+ {invite && !pref.enabled && <button disabled={busy} onClick={()=>save(false)}>Continuar sem compartilhar localização</button>}
+ {!invite && <button disabled={busy} onClick={async()=>{
+ if(!window.confirm('Excluir definitivamente seu histórico geográfico, preservando os EVs?')) return;
+ setBusy(true);setError('');
+ try {const {error}=await supabase.rpc('delete_my_ev_geo_history');if(error)throw error;}
+ catch(e){setError('Não foi possível excluir o histórico.');}
+ finally{setBusy(false);}
+ }}>Excluir meu histórico geográfico</button>}
  {error && <p role="alert">{error}</p>}
  </section>;
 }
