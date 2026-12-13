@@ -15,13 +15,13 @@ import { Link } from 'react-router-dom';
 import EVReminder from '../components/EVReminder';
 
 const Container = styled.div`
-  max-width: 1000px; margin: auto; padding: 24px 16px 80px;
+  width: 100%; max-width: 760px; box-sizing: border-box; margin: auto; padding: 24px 16px 80px;
   color: var(--app-text); background: var(--app-bg);
   font-family: var(--app-font);
 `;
 const Title = styled.h1`font-size: 26px; text-align: center; margin: 16px 0; font-weight: 650;`;
-const Grid = styled.div`display: grid; grid-template-columns: minmax(0, 560px); justify-content:center; gap: 16px; @media(max-width: 700px){grid-template-columns: 1fr;}`;
-const Card = styled.section`background: var(--app-card); border: 1px solid var(--app-border); border-radius: calc(20px * var(--app-roundness, 1)); padding: 22px; min-width: 0;`;
+const Grid = styled.div`display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;`;
+const Card = styled.section`background: var(--app-card); border: 1px solid var(--app-border); border-radius: calc(20px * var(--app-roundness, 1)); padding: clamp(12px, 3vw, 22px); min-width: 0; width: 100%; box-sizing: border-box;`;
 const CardTitle = styled.h2`font-size: 18px; margin: 0 0 16px; color: var(--app-text);`;
 const Form = styled.form`display: grid; gap: 16px;`;
 const FormGroup = styled.div`display: grid; gap: 8px;`;
@@ -38,6 +38,8 @@ const EscalaNota = styled.div`display: flex; align-items: center; gap: 10px;`;
 const NotaBadge = styled.span`font-weight: 650; white-space: nowrap;`;
 const EscalaDescricao = styled.p`margin: 0; font-size: 13px;`;
 const Hero = styled(Card)`text-align:center; margin-bottom: 16px; display:grid; justify-items:center; gap:12px;`;
+const SummaryGrid = styled.div`display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:none;gap:8px;`;
+const SummaryItem = styled.div`display:grid;gap:5px;min-width:0;padding:12px 4px;background:var(--app-bg);border:1px solid var(--app-border);border-radius:calc(12px * var(--app-roundness,1));strong{font-size:clamp(17px,4vw,24px);font-variant-numeric:tabular-nums;}span{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}`;
 const ActionLink = styled(Link)`display:block; text-align:center; border:1px solid var(--app-accent); color:var(--app-accent); padding:14px; border-radius:calc(12px * var(--app-roundness, 1)); font-weight:650; text-decoration:none; width:100%; max-width:340px; box-sizing:border-box;`;
 const escalaAutoqualificacao = [
   {
@@ -63,8 +65,8 @@ const escalaAutoqualificacao = [
 ];
 
 const Dashboard = () => {
-  const { user } = useAuth();
   const { themeName } = useTheme();
+  const { user } = useAuth();
   const [dailyGoal, setDailyGoal] = useState(20);
   useEffect(() => {
     let active = true;
@@ -573,29 +575,29 @@ const Dashboard = () => {
   return (
     <Container>
       <GeoConsent invite />
-      <CollectiveEVMap />
       <EVReminder />
       <Title>Sua prática de hoje</Title>
       
       {/* Barra de Progresso Diária */}
       <Hero>
-        {themeName === 'dark' ? (
-          <div style={{width:'100%',maxWidth:420,display:'grid',gap:16,padding:8}}>
-            <strong style={{fontSize:'clamp(20px,5vw,32px)',color:'#fff'}}>{stats.today_evs}/{dailyGoal}</strong>
-            <div role="progressbar" aria-label="Meta diária de EVs" aria-valuemin={0} aria-valuemax={dailyGoal} aria-valuenow={Math.min(stats.today_evs,dailyGoal)} style={{display:'grid',gridTemplateColumns:'repeat(10,minmax(0,1fr))',gap:5}}>
-              {Array.from({length:Math.min(dailyGoal,20)},(_,i) => <span key={i} style={{height:22,border:'1px solid #626262',background: i < Math.floor(stats.today_evs/dailyGoal*Math.min(dailyGoal,20)) ? '#63bc72':'#333'}} />)}
-            </div>
-            <span style={{fontSize:12,color:'#a9e6ad',lineHeight:1.8}}>{Math.round(stats.today_evs/dailyGoal*100)}% da meta diária</span>
-          </div>
-        ) : (
-          <svg viewBox="0 0 220 220" width="210" role="img" aria-label={stats.today_evs + ' de ' + dailyGoal + ' EVs'}>
-            <circle cx="110" cy="110" r="89" fill="none" stroke="#e0ebe6" strokeWidth="12"/>
-            <circle cx="110" cy="110" r="89" fill="none" stroke="#269b85" strokeWidth="12" strokeLinecap="round" strokeDasharray={Math.min(stats.today_evs/dailyGoal,1)*559.2+' 559.2'} transform="rotate(-90 110 110)"/>
-            <text x="110" y="105" textAnchor="middle" fontSize="36" fontWeight="650" fill="#183c37">{stats.today_evs}<tspan fontSize="20">/{dailyGoal}</tspan></text>
-            <text x="110" y="132" textAnchor="middle" fontSize="12" fill="#536b65">Estados Vibracionais</text>
-            <text x="110" y="151" textAnchor="middle" fontSize="13" fill="#237e70">{Math.round(stats.today_evs/dailyGoal*100)}% da meta diária</text>
-          </svg>
-        )}
+        <svg viewBox="0 0 220 220" width="230" style={{maxWidth:'100%',height:'auto'}} role="img" aria-label={stats.today_evs + ' de ' + dailyGoal + ' EVs'}>
+          {Array.from({length: Math.min(dailyGoal, 40)}, (_, i) => {
+            const segments = Math.min(dailyGoal, 40);
+            const angle = i * 2 * Math.PI / segments;
+            const filled = i < Math.floor(Math.min(stats.today_evs / dailyGoal, 1) * segments);
+            return <circle key={i} cx={110 + 92 * Math.sin(angle)} cy={110 - 92 * Math.cos(angle)} r={segments > 30 ? 4 : 6} fill={filled ? (themeName === 'dark' ? '#79d98a' : 'var(--app-accent)') : 'var(--app-border)'} stroke={filled ? 'none' : 'var(--app-text)'} strokeOpacity={0.22} />;
+          })}
+          <text x="110" y="104" textAnchor="middle" fontSize={themeName === 'dark' ? 30 : 38} fontWeight="650" fill="var(--app-text)">{stats.today_evs}</text>
+          <text x="110" y="128" textAnchor="middle" fontSize={themeName === 'dark' ? 10 : 14} fill="var(--app-text)">de {dailyGoal} EVs</text>
+          {themeName !== 'dark' && <text x="110" y="150" textAnchor="middle" fontSize="12" fill="var(--app-text)">{Math.round(stats.today_evs / dailyGoal * 100)}% da meta diária</text>}
+        </svg>
+        {themeName === 'dark' && <p style={{margin:0,fontSize:12,lineHeight:1.8,color:'#a9e6ad'}}>{Math.round(stats.today_evs / dailyGoal * 100)}% da meta diária</p>}
+        <p style={{margin:0,fontWeight:600}}>{stats.today_evs >= dailyGoal ? 'Meta diária alcançada!' : 'Faltam ' + (dailyGoal - stats.today_evs) + ' EVs para sua meta'}</p>
+        <SummaryGrid>
+          <SummaryItem><strong>{stats.total_evs}</strong><span>EVs acumulados</span></SummaryItem>
+          <SummaryItem><strong>{stats.week_evs}</strong><span>Últimos 7 dias</span></SummaryItem>
+          <SummaryItem><strong>{stats.today_points}</strong><span>Pontos hoje</span></SummaryItem>
+        </SummaryGrid>
       </Hero>
 
       <Grid>
@@ -610,6 +612,8 @@ const Dashboard = () => {
                     key={score}
                     type="button"
                     selected={formData.score === score}
+                    aria-pressed={formData.score === score}
+                    aria-label={'Pontuação ' + score}
                     onClick={() => handleScoreSelect(score)}
                   >
                     {score}
@@ -681,6 +685,7 @@ const Dashboard = () => {
           setPlayVictorySound(false);
         }}
       />
+    <CollectiveEVMap />
     </Container>
   );
 };
