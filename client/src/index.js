@@ -1,42 +1,8 @@
 import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
-import App from './App';
-import { AuthProvider } from './contexts/AuthContext';
-import { ThemeProvider } from './contexts/ThemeContext';
-import { EVTimerProvider } from './contexts/EVTimerContext';
-import { SyncProvider } from './contexts/SyncContext';
-import './index.css';
-
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <ThemeProvider>
-          <EVTimerProvider>
-            <SyncProvider>
-
-                <App />
-                <Toaster 
-                  position="top-right"
-                  toastOptions={{
-                    duration: 4000,
-                    style: {
-                      background: '#1a1a1a',
-                      color: '#ffffff',
-                      border: '2px solid #4a4a4a',
-                      fontFamily: 'Press Start 2P, monospace',
-                      fontSize: '12px'
-                    },
-                  }}
-                />
-
-            </SyncProvider>
-          </EVTimerProvider>
-        </ThemeProvider>
-      </AuthProvider>
-    </BrowserRouter>
-  </React.StrictMode>
-); 
+import {createRoot} from 'react-dom/client';
+import EVWorldMap from './components/EVWorldMap';
+const rows=[{lat_cell:12,lon_cell:26,ev_count:40},{lat_cell:21,lon_cell:39,ev_count:10},{lat_cell:26,lon_cell:17,ev_count:20}];
+createRoot(document.getElementById('root')).render(<main style={{fontFamily:'sans-serif','--app-text':'#244059','--app-bg':'#eef6fb','--app-accent':'#157c65','--app-border':'#6a889a'}}>
+<h1>Mapa de teste · dados fictícios</h1>
+{[320,390,1024].map(width=><section key={width} style={{boxSizing:'border-box',width,maxWidth:'100%',padding:25,marginBottom:20,border:'2px solid #ccd'}}>
+<h2>{width} px</h2><EVWorldMap collective rows={rows}/></section>)}</main>);
