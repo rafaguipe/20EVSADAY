@@ -11,4 +11,5 @@ END $$;
 \ir world-map-refresh-proposed.sql
 \ir world-map-rounding-fix.sql
 \ir world-map-empty-delete-fix.sql
+\ir world-map-confirm.sql
 \ir world-map-cron-proposed.sql

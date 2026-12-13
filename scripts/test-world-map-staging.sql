@@ -16,8 +16,8 @@ begin
  for j in 1..2 loop
  eid:=-990000-i*10-j;
  insert into public.evs(id,user_id,score,created_at) values(eid,u,1,now());
- perform public.record_ev_geo(eid,1,2);
- perform public.record_ev_geo(eid,3,4);
+ if public.record_ev_geo_checked(eid,1,2) is not true then raise exception 'missing confirmation'; end if;
+ if public.record_ev_geo_checked(eid,3,4) is not false then raise exception 'false confirmation'; end if;
  end loop;
  select sum(ev_count) into n from public.get_my_ev_geo('all') where lat_cell=1 and lon_cell=2;
  if n is distinct from 2 then raise exception 'personal count'; end if;
@@ -31,6 +31,7 @@ begin
  delete from ev_geo.preferences where false;
  if not exists(select from ev_geo.collective_release) then raise exception 'empty delete invalidated release'; end if;
  perform public.set_ev_geo_preference(false,'2026-12-v3');
+ if public.record_ev_geo_checked(eid,1,2) is not false then raise exception 'confirmation after withdrawal'; end if;
  if exists(select from ev_geo.collective_release) then raise exception 'stale release'; end if;
  if not exists(select from public.get_my_ev_geo('all')) then raise exception 'lost history'; end if;
  insert into ev_geo.collective_release values ('all',2,3,10,now());

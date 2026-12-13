@@ -209,7 +209,8 @@ const Dashboard = () => {
         return;
       }
       {
-        const cellPromise=captureEVCell();
+        let locationIssue = '';
+        const cellPromise = captureEVCell(message => { locationIssue = message; });
         const { data: savedEV, error } = await supabase
           .from('evs')
           .insert([
@@ -222,7 +223,16 @@ const Dashboard = () => {
           ]).select('id').single();
 
         if (error) throw error;
-        void saveEVCell(savedEV?.id,cellPromise);
+        void saveEVCell(savedEV?.id, cellPromise).then(confirmed => {
+          if (confirmed) {
+            window.dispatchEvent(new Event('ev-geo-preference-changed'));
+            toast.success('Região salva no mapa pessoal em Progresso.');
+          } else if (confirmed === false || locationIssue) {
+            toast(locationIssue
+              ? 'EV salvo sem região. ' + locationIssue
+              : 'EV salvo. Não foi possível confirmar a região. Confira em Progresso.', {duration: 6500});
+          }
+        });
         setPlayCoinSound(true);
         
         // Verificar se é o primeiro EV e atribuir badge de Iniciante Consciencial

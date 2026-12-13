@@ -21,25 +21,32 @@ export function requestGeoCell(onFailure=()=>{}){
  }).catch(()=>null);
 }
 
-export async function captureEVCell(){
+export async function captureEVCell(onFailure=()=>{}){
  try {
   const {data,error}=await supabase.rpc('get_ev_geo_preference');
   if(error||!data?.enabled||data.version!=='2026-12-v3')return null;
   if(navigator.permissions?.query){
    try {
     const permission=await navigator.permissions.query({name:'geolocation'});
-    if(permission.state!=='granted')return null;
+    if(permission.state!=='granted'){
+     onFailure('Confira a permissão em Perfil → Verificar localização.');
+     return null;
+    }
    }catch{
     // Some mobile browsers support geolocation but not this permission descriptor.
    }
   }
-  return await requestGeoCell();
+  return await requestGeoCell(onFailure);
  }catch{return null;}
 }
 
 export async function saveEVCell(evId,cellPromise){
  try {
   const cell=await cellPromise;
-  if(cell&&evId)await supabase.rpc('record_ev_geo',{p_ev_id:evId,p_lat_cell:cell.lat,p_lon_cell:cell.lon});
- }catch{/* Location must never prevent EV registration. */}
+  if(!cell||!evId)return null;
+  const {data,error}=await supabase.rpc('record_ev_geo_checked',{
+   p_ev_id:evId,p_lat_cell:cell.lat,p_lon_cell:cell.lon
+  });
+  return !error && data===true;
+ }catch{return false;}
 }
