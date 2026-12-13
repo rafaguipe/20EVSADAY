@@ -1,3 +1,5 @@
+import CollectiveEVMap from '../components/CollectiveEVMap';
+import PersonalEVMap from '../components/PersonalEVMap';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 import { useAuth } from '../contexts/AuthContext';
@@ -517,6 +519,9 @@ const Estatisticas = () => {
           <StatLabel>Média Geral</StatLabel>
         </StatCard>
       </StatsGrid>
+
+      <ProgressSection><PersonalEVMap /></ProgressSection>
+      <ProgressSection><CollectiveEVMap /></ProgressSection>
 
       {loading && (
         <LoadingText>CARREGANDO ESTATÍSTICAS...</LoadingText>
