@@ -8,7 +8,7 @@ export default function PersonalEVMap(){
  const [period,setPeriod]=useState('all');
  const [result,setResult]=useState(null);
  const [revision,setRevision]=useState(0);
- useEffect(()=>{const refresh=()=>{setResult(null);setRevision(n=>n+1);};window.addEventListener('ev-geo-preference-changed',refresh);return ()=>window.removeEventListener('ev-geo-preference-changed',refresh);},[]);
+ useEffect(()=>{const refresh=()=>{setResult(null);setRevision(n=>n+1);};window.addEventListener('ev-geo-preference-changed',refresh);window.addEventListener('focus',refresh);return ()=>{window.removeEventListener('ev-geo-preference-changed',refresh);window.removeEventListener('focus',refresh);};},[]);
  useEffect(()=>{
   let active=true;
   setResult(null);
@@ -28,7 +28,7 @@ export default function PersonalEVMap(){
  <p>{rows.reduce((sum,r)=>sum+Number(r.ev_count),0)} EVs com região registrada.</p>
  <EVWorldMap rows={rows}/>
  <p>Grade geográfica aproximada de 5°; área dos círculos proporcional à contagem.</p>
- <details><summary>Dados por região</summary><table><thead><tr><th>Latitude inicial</th><th>Longitude inicial</th><th>EVs</th></tr></thead><tbody>{rows.map(r=><tr key={r.lat_cell+':'+r.lon_cell}><td>{r.lat_cell*5-90}°</td><td>{r.lon_cell*5-180}°</td><td>{r.ev_count}</td></tr>)}</tbody></table></details>
+ <details><summary>Dados por região</summary><div style={{overflowX:'auto'}}><table><thead><tr><th>Latitude inicial</th><th>Longitude inicial</th><th>EVs</th></tr></thead><tbody>{rows.map(r=><tr key={r.lat_cell+':'+r.lon_cell}><td>{r.lat_cell*5-90}°</td><td>{r.lon_cell*5-180}°</td><td>{r.ev_count}</td></tr>)}</tbody></table></div></details>
  </>}
  </section>;
 }
