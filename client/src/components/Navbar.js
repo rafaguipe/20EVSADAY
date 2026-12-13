@@ -99,6 +99,14 @@ const Navbar = () => {
     });
   }, [isAuthenticated]);
 
+  useEffect(() => {
+    const onPreference = e => {
+      if (e.detail?.userId === user?.id) setProfile(prev => prev ? {...prev, ranking_enabled: e.detail.enabled} : prev);
+    };
+    window.addEventListener('ranking-preference-changed', onPreference);
+    return () => window.removeEventListener('ranking-preference-changed', onPreference);
+  }, [user?.id]);
+
   const handleLogout = () => {
     logout();
     navigate('/');
@@ -140,7 +148,7 @@ const Navbar = () => {
             <NavLink to="/estatisticas" active={isActive('/estatisticas')}>
               Progresso
             </NavLink>
-            {(isAdmin || leaderboardVisible) && (
+            {profile?.user_id === user?.id && profile?.ranking_enabled === true && (isAdmin || leaderboardVisible) && (
               <NavLink to="/leaderboard" active={isActive('/leaderboard')}>
                 Ranking
               </NavLink>
@@ -192,7 +200,7 @@ const Navbar = () => {
                 🌀 Sinalética
               </NavLink>
             <NavLink to="/estatisticas" active={isActive('/estatisticas')} onClick={closeMobileMenu}>Progresso</NavLink>
-              {(isAdmin || leaderboardVisible) && (
+              {profile?.user_id === user?.id && profile?.ranking_enabled === true && (isAdmin || leaderboardVisible) && (
                 <NavLink to="/leaderboard" active={isActive('/leaderboard')} onClick={closeMobileMenu}>
                   Ranking
                 </NavLink>
