@@ -1,3 +1,4 @@
+import {requestGeoCell} from './evGeo';
 import React, {useEffect,useState} from 'react';
 import {supabase} from '../supabaseClient';
 import {useAuth} from '../contexts/AuthContext';
@@ -19,6 +20,7 @@ export default function GeoConsent({invite=false}) {
  async function save(enabled){
   setBusy(true);setError('');
   try {
+   if(enabled && !(await requestGeoCell())){setError('Localização indisponível ou não autorizada. Você pode tentar novamente no Perfil.');return;}
    const {error}=await supabase.rpc('set_ev_geo_preference',{p_enabled:enabled,p_version:'2026-12-v3'});
    if(error) throw error;
    setPref(p=>({...p,enabled,decided:true}));
