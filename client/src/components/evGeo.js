@@ -25,7 +25,7 @@ export async function captureEVCell(onFailure=()=>{}){
  try {
   const {data,error}=await supabase.rpc('get_ev_geo_preference');
   if(error||!data){onFailure('Não foi possível consultar a participação geográfica.');return null;}
-  if(!data.enabled||data.version!=='2026-12-v3')return null;
+  if(!data.enabled||data.version!=='2026-12-v4')return null;
   if(navigator.permissions?.query){
    try {
     const permission=await navigator.permissions.query({name:'geolocation'});
