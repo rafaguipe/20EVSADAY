@@ -32,18 +32,15 @@ export default function GeoConsent({invite=false}) {
  const buttonStyle={padding:'12px 16px',borderRadius:10,font:'inherit',fontWeight:600,cursor:busy?'wait':'pointer',minHeight:44,border:'1px solid var(--app-border)'};
  const primary={...buttonStyle,background:'#236b49',color:'#fff',borderColor:'#236b49'};
  const secondary={...buttonStyle,background:'var(--app-card)',color:'var(--app-text)'};
- return <section aria-labelledby="geo-consent-title" style={{padding:'clamp(16px,4vw,24px)',marginBottom:16,border:'1px solid var(--app-border)',borderRadius:16,background:'var(--app-card)',color:'var(--app-text)',lineHeight:1.6}}>
- <h3 id="geo-consent-title" style={{margin:'0 0 10px',fontSize:20}}>O EV conecta o mundo</h3>
- <p>Participe da pesquisa geográfica e acompanhe a distribuição dos EVs no mundo.</p>
- <ul style={{paddingLeft:20,margin:'12px 0'}}>
- <li>O navegador pode solicitar a localização ao participar ou ao registrar um EV. A adesão não depende de obter a localização imediatamente. No registro de EVs, enviamos somente regiões aproximadas de 5° × 5°, nunca endereços ou coordenadas exatas.</li>
- <li>O mapa coletivo é acessível somente a participantes e mostra contagens por região, imediatamente após cada registro, mesmo quando há apenas um participante. Alterações nas contagens podem revelar quando houve atividade na região. Não exibe nomes ou aliases, mas informações externas podem permitir inferências sobre sua participação. Ao aderir, você autoriza a inclusão do seu histórico geográfico existente.</li>
- <li>Você pode desativar a participação no Perfil. Suas contribuições sairão do mapa coletivo. Seu histórico pessoal será preservado, mas você perderá acesso ao mapa coletivo.</li>
- </ul>
- <p style={{fontSize:14}}>Sem permissão ou localização disponível, seus EVs continuam sendo registrados normalmente.</p>
+ return <section aria-labelledby="geo-consent-title" style={{padding:'16px',marginBottom:16,border:'1px solid var(--app-border)',borderRadius:16,background:'var(--app-card)',color:'var(--app-text)',lineHeight:1.6}}>
+ <h3 id="geo-consent-title" style={{margin:'0 0 10px',fontSize:17}}>O EV conecta o mundo</h3>
+ <p>Acompanhe a distribuição dos EVs no mundo.</p>
+ <p style={{fontSize:14,margin:'6px 0'}}>Ao aderir, você autoriza a exibição imediata dos seus EVs geolocalizados, inclusive do histórico, em regiões aproximadas de 5° × 5°, sem nomes, mesmo com um único participante. Você pode sair quando quiser.</p>
+ <a href="/termos-geograficos" target="_blank" rel="noopener noreferrer" style={{color:'inherit',textDecoration:'underline',fontSize:14}}>Termos de participação geográfica (nova aba)</a>
+
  {!invite && <p><strong>Participação:</strong> {pref.enabled?'ativada':'desativada'}</p>}
- <div style={{display:'flex',flexWrap:'wrap',gap:10,marginTop:16}}>
- {pref.enabled?<button type="button" style={secondary} disabled={busy} onClick={()=>save(false)}>Desativar participação</button>:<button type="button" style={primary} disabled={busy} onClick={()=>save(true)}>{busy?'Salvando...':'Participar e continuar'}</button>}
+ <div style={{display:'flex',flexWrap:'wrap',gap:10,marginTop:10}}>
+ {pref.enabled?<button type="button" style={secondary} disabled={busy} onClick={()=>save(false)}>Desativar participação</button>:<button type="button" style={primary} disabled={busy} onClick={()=>save(true)}>{busy?'Salvando...':'Aceitar e participar'}</button>}
  {invite && !pref.enabled && <button type="button" style={secondary} disabled={busy} onClick={()=>save(false)}>Continuar sem participar</button>}
  {!invite && pref.enabled && <button type="button" style={secondary} disabled={busy} onClick={async()=>{setBusy(true);setError('');setNotice('');try{if(await requestGeoCell(setError))setNotice('Localização disponível. Este teste não salva a região. Registre um novo EV para vê-la em Meu mapa.');}finally{setBusy(false);}}}>Verificar localização</button>}
  {!invite && <button type="button" style={secondary} disabled={busy} onClick={async()=>{
