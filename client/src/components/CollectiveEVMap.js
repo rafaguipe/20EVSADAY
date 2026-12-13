@@ -48,7 +48,6 @@ export default function CollectiveEVMap(){
  { [['7d','Últimos 7 dias'],['24h','Últimas 24 horas'],['all','Histórico']].map(([id,label])=><button key={id} type="button" aria-pressed={period===id} onClick={()=>setPeriod(id)} style={{minHeight:44,padding:'8px 12px',font:'inherit',border:'1px solid var(--app-border)',borderRadius:8,color:'var(--app-text)',background:period===id?'var(--app-soft)':'var(--app-card)'}}>{label}</button>)}
  </div>
  {current.status==='fallback'&&<p>Nenhuma contribuição nos últimos 7 dias. Exibindo histórico completo.</p>}
- <p>Períodos móveis calculados no momento da consulta.</p>
  {current.rows.length?<EVWorldMap collective rows={current.rows}/>:<div role="status" style={{textAlign:'center',padding:'32px 12px',background:'var(--app-soft)',borderRadius:12}}>
  <h3>Aguardando contribuições da comunidade</h3>
  <p>Os resultados aparecem após a primeira contribuição geográfica .</p>
