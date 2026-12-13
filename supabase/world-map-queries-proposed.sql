@@ -8,7 +8,7 @@ begin
  perform 1 from ev_geo.preferences where user_id=uid and enabled and consent_version='2026-12-v3' for update;
  if not found then return; end if;
  if p_lat_cell is null or p_lon_cell is null or p_lat_cell not between 0 and 35 or p_lon_cell not between 0 and 71 then raise exception 'Invalid cell'; end if;
- select created_at into t from public.evs where id=p_ev_id and user_id=uid and created_at between now()-interval '2 minutes' and now()+interval '10 seconds';
+ select created_at into t from public.evs where id=p_ev_id and user_id=uid and created_at >= (select decided_at from ev_geo.preferences where user_id=uid) and created_at between now()-interval '2 minutes' and now()+interval '10 seconds';
  if not found then return; end if;
  insert into ev_geo.contributions(ev_id,user_id,lat_cell,lon_cell,recorded_at)
  values(p_ev_id,uid,p_lat_cell,p_lon_cell,t) on conflict(ev_id) do nothing;
