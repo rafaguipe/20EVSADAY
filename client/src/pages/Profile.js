@@ -1,4 +1,3 @@
-import PersonalEVMap from '../components/PersonalEVMap';
 import GeoConsent from '../components/GeoConsent';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -652,7 +651,6 @@ const Profile = () => {
     <Container>
       <Title>Configurações</Title>
       <GeoConsent />
-      <PersonalEVMap />
 
       <Grid>
         <Card>
