@@ -1,3 +1,4 @@
+import {captureEVCell,saveEVCell} from '../components/evGeo';
 import GeoConsent from '../components/GeoConsent';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
@@ -206,7 +207,8 @@ const Dashboard = () => {
         return;
       }
       {
-        const { error } = await supabase
+        const cellPromise=captureEVCell();
+        const { data: savedEV, error } = await supabase
           .from('evs')
           .insert([
             {
@@ -215,9 +217,10 @@ const Dashboard = () => {
               notes: formData.notes,
               created_at: new Date().toISOString()
             }
-          ]);
+          ]).select('id').single();
 
         if (error) throw error;
+        void saveEVCell(savedEV?.id,cellPromise);
         setPlayCoinSound(true);
         
         // Verificar se é o primeiro EV e atribuir badge de Iniciante Consciencial
