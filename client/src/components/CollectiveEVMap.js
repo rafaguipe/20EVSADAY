@@ -11,7 +11,10 @@ export default function CollectiveEVMap(){
  useEffect(()=>{
   const refresh=()=>{setResult(null);setRevision(n=>n+1);};
   window.addEventListener('ev-geo-preference-changed',refresh);
-  return ()=>window.removeEventListener('ev-geo-preference-changed',refresh);
+  window.addEventListener('focus',refresh);
+  const onVisibility=()=>{if(document.visibilityState==='visible')refresh();};
+  document.addEventListener('visibilitychange',onVisibility);
+  return ()=>{window.removeEventListener('ev-geo-preference-changed',refresh);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',onVisibility);};
  },[]);
  useEffect(()=>{
   let active=true;
@@ -39,7 +42,7 @@ export default function CollectiveEVMap(){
  <label>Período: <select value={period} onChange={e=>setPeriod(e.target.value)}><option value="all">Histórico completo</option><option value="24h">Dia anterior (UTC)</option></select></label>
  <EVWorldMap rows={current.rows}/>
  {!current.rows.length&&<p>Nenhuma região disponível para exibição neste período.</p>}
- <p>Contagens aproximadas, atualizadas diariamente; regiões com dados insuficientes são omitidas.</p>
+ <p>Contagens aproximadas, limitadas por participante e arredondadas, atualizadas diariamente. Regiões com dados insuficientes são omitidas. Os valores não representam o total exato de EVs.</p>
  </>}
  </section>;
 }
