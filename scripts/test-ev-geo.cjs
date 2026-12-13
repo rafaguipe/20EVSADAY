@@ -12,10 +12,19 @@ const {captureEVCell,saveEVCell,requestGeoCell}=new Function('navigator','supaba
  pref.enabled=false;assert.equal(await captureEVCell(),null);
  pref.enabled=true;pref.version='old';assert.equal(await captureEVCell(),null);
  pref.version='2026-12-v3';
- for(const state of ['denied','prompt']){
+ for(const state of ['denied']){
   nav.permissions={query:async()=>({state})};assert.equal(await captureEVCell(),null);
  }
  assert.equal(reads,0);
+ nav.permissions={query:async()=>({state:'prompt'})};
+ assert.deepEqual(await captureEVCell(),{lat:12,lon:26});
+ assert.equal(reads,1);
+ const savedLocation=nav.geolocation.getCurrentPosition;
+ nav.geolocation.getCurrentPosition=(_,fail)=>fail({code:1});
+ let message='';
+ assert.equal(await captureEVCell(reason=>{message=reason}),null);
+ assert.match(message,/bloqueada/);
+ nav.geolocation.getCurrentPosition=savedLocation;
  for(const permissions of [undefined,{query:async()=>{throw Error()}},{query:async()=>({state:'granted'})}]){
   nav.permissions=permissions;assert.deepEqual(await captureEVCell(),{lat:12,lon:26});
  }

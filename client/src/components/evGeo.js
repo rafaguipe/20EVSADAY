@@ -24,12 +24,13 @@ export function requestGeoCell(onFailure=()=>{}){
 export async function captureEVCell(onFailure=()=>{}){
  try {
   const {data,error}=await supabase.rpc('get_ev_geo_preference');
-  if(error||!data?.enabled||data.version!=='2026-12-v3')return null;
+  if(error||!data){onFailure('Não foi possível consultar a participação geográfica.');return null;}
+  if(!data.enabled||data.version!=='2026-12-v3')return null;
   if(navigator.permissions?.query){
    try {
     const permission=await navigator.permissions.query({name:'geolocation'});
-    if(permission.state!=='granted'){
-     onFailure('Confira a permissão em Perfil → Verificar localização.');
+    if(permission.state==='denied'){
+     onFailure('Permita a localização nas configurações deste site e verifique no Perfil.');
      return null;
     }
    }catch{
@@ -37,7 +38,7 @@ export async function captureEVCell(onFailure=()=>{}){
    }
   }
   return await requestGeoCell(onFailure);
- }catch{return null;}
+ }catch{onFailure("Localização indisponível.");return null;}
 }
 
 export async function saveEVCell(evId,cellPromise){

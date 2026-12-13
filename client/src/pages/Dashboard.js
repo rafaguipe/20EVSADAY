@@ -66,6 +66,7 @@ const escalaAutoqualificacao = [
 const Dashboard = () => {
   const { themeName } = useTheme();
   const { user } = useAuth();
+  const [regionStatus, setRegionStatus] = useState(null);
   const [dailyGoal, setDailyGoal] = useState(20);
   useEffect(() => {
     let active = true;
@@ -223,7 +224,12 @@ const Dashboard = () => {
           ]).select('id').single();
 
         if (error) throw error;
+        setRegionStatus({id:savedEV.id, owner:user.id, text:'EV salvo. Verificando região…'});
         void saveEVCell(savedEV?.id, cellPromise).then(confirmed => {
+          const text = confirmed ? 'Região salva. Consulte Progresso → Meu histórico geográfico.'
+            : locationIssue ? 'EV salvo sem região. ' + locationIssue
+            : confirmed === false ? 'EV salvo. Região não confirmada. Confira em Progresso.' : '';
+          setRegionStatus(previous => previous?.id === savedEV.id ? {...previous, text} : previous);
           if (confirmed) {
             window.dispatchEvent(new Event('ev-geo-preference-changed'));
             toast.success('Região salva no mapa pessoal em Progresso.');
@@ -646,6 +652,9 @@ const Dashboard = () => {
               {loading ? 'Registrando...' : 'Registrar EV'}
             </SubmitButton>
           </Form>
+          {regionStatus?.owner === user?.id && regionStatus?.text && (
+            <p role="status" style={{lineHeight:1.5}}>{regionStatus.text}</p>
+          )}
           
           <EscalaSection>
             <EscalaTitle>Escala de Autoqualificação do EV</EscalaTitle>
