@@ -24,6 +24,7 @@ export default function GeoConsent({invite=false}) {
    const {error}=await supabase.rpc('set_ev_geo_preference',{p_enabled:enabled,p_version:'2026-12-v3'});
    if(error) throw error;
    setPref(p=>({...p,enabled,decided:true}));
+   window.dispatchEvent(new Event('ev-geo-preference-changed'));
   } catch(e){setError('Não foi possível salvar sua escolha. Tente novamente.');}
   finally{setBusy(false);}
  }
