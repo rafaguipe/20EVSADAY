@@ -25,7 +25,7 @@ export default function CollectiveEVMap(){
    try{
     const {data:pref,error}=await supabase.rpc('get_ev_geo_preference');
     if(error){finish('unavailable');return;}
-    if(!pref?.enabled||pref.version!=='2026-12-v3'){finish('disabled');return;}
+    if(!pref?.enabled||pref.version!=='2026-12-v4'){finish('disabled');return;}
     const {data,error:mapError}=await supabase.rpc('get_collective_ev_geo',{p_period:period});
     if(mapError){finish('unavailable');return;}
     if(period==='7d'&&!data?.length){
@@ -46,14 +46,14 @@ export default function CollectiveEVMap(){
  <div role="group" aria-label="Período coletivo" style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
  { [['7d','Últimos 7 dias'],['24h','Últimas 24 horas'],['all','Histórico']].map(([id,label])=><button key={id} type="button" aria-pressed={period===id} onClick={()=>setPeriod(id)} style={{minHeight:44,padding:'8px 12px',font:'inherit',border:'1px solid var(--app-border)',borderRadius:8,color:'var(--app-text)',background:period===id?'var(--app-soft)':'var(--app-card)'}}>{label}</button>)}
  </div>
- {current.status==='fallback'&&<p>Dados insuficientes nos últimos 7 dias. Exibindo histórico completo.</p>}
+ {current.status==='fallback'&&<p>Nenhuma contribuição nos últimos 7 dias. Exibindo histórico completo.</p>}
  <p>Períodos calculados até a última referência diária (00:00 UTC).</p>
  {current.rows.length?<EVWorldMap collective rows={current.rows}/>:<div role="status" style={{textAlign:'center',padding:'32px 12px',background:'var(--app-soft)',borderRadius:12}}>
  <h3>Aguardando contribuições da comunidade</h3>
- <p>Os resultados aparecem quando pelo menos cinco participantes diferentes e dez EVs contabilizados atendem aos critérios de privacidade na mesma região.</p>
+ <p>Os resultados aparecem após a primeira contribuição geográfica e a atualização diária.</p>
  <p><strong>Sua participação está ativa.</strong> Continue registrando seus EVs.</p>
  </div>}
- <p>Contagens aproximadas, limitadas por participante e arredondadas, atualizadas diariamente. Regiões com dados insuficientes são omitidas. Os valores não representam o total exato de EVs.</p>
+ <p>Contagens de EVs geolocalizados de participantes, agrupadas por região aproximada e atualizadas diariamente.</p>
  </>}
  </section>;
 }
