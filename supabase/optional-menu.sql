@@ -1,0 +1,1 @@
+alter table public.profiles add column if not exists show_map boolean not null default false, add column if not exists show_sinaletica boolean not null default false; grant update(show_map,show_sinaletica) on public.profiles to authenticated; notify pgrst, 'reload schema';
