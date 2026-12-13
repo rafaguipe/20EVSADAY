@@ -415,6 +415,7 @@ const Leaderboard = () => {
 
     setLoading(true);
     setError(null);
+    setLeaderboardData(null);
     
     try {
       let leaderboard = [];
@@ -427,11 +428,12 @@ const Leaderboard = () => {
         'get_ev_leaderboard', { p_start: allTime ? null : dayStart.toISOString() }
       );
       if (rankingError) throw rankingError;
-      const { data: profiles, error: profilesError } = await supabase
-        .from('profiles').select('user_id, username, avatar_url');
+      const ids = (rows || []).map(row => row.user_id);
+      const { data: profiles, error: profilesError } = ids.length ? await supabase
+        .from('profiles').select('user_id, username, avatar_url').in('user_id', ids).eq('ranking_enabled', true) : {data: [], error: null};
       if (profilesError) throw profilesError;
       const profilesMap = Object.fromEntries((profiles || []).map(p => [p.user_id, p]));
-      leaderboard = (rows || []).map(row => ({
+      leaderboard = (rows || []).filter(row => profilesMap[row.user_id]).map(row => ({
         ...row,
         nickname: profilesMap[row.user_id]?.username || 'Participante ' + row.user_id.slice(0, 8),
         avatar_url: profilesMap[row.user_id]?.avatar_url || 'avatar_1.png',
