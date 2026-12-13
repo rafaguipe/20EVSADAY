@@ -8,3 +8,6 @@
 - Banco atual: evs(id bigint, user_id uuid, score integer, notes text, created_at timestamptz, sync_id uuid); não existem colunas geográficas em evs ou profiles.
 - Testes: consentimento negado/revogado, usuário sem ranking, autorização cruzada, duplicação, offline, supressão, limites geográficos, períodos, ausência de localização e privacidade por diferença.
 - Nenhuma migração de produção antes de homologação isolada e revisão de privacidade.
+
+## Revisão aprovada: reciprocidade
+Mapa coletivo acessível exclusivamente a participantes com consentimento vigente; verificar no servidor em toda consulta, sem exceção por ranking ou administrador. Desativação exclui contribuições das agregações coletivas e bloqueia acesso coletivo; histórico pessoal permanece privado e pode ser excluído separadamente. Splash deve explicar essa condição antes da autorização. Esta revisão substitui as regras anteriores conflitantes.
