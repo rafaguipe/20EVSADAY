@@ -26,13 +26,13 @@ revoke all on function public.set_ev_geo_preference(boolean,text) from public,an
 grant execute on function public.get_ev_geo_preference() to authenticated;
 grant execute on function public.set_ev_geo_preference(boolean,text) to authenticated;
 create function public.delete_my_ev_geo_history() returns void
-language plpgsql security definer set search_path='' as $
+language plpgsql security definer set search_path='' as $$
 declare uid uuid := auth.uid();
 begin
  if uid is null then raise exception 'Authentication required'; end if;
  perform 1 from ev_geo.preferences where user_id=uid for update;
  delete from ev_geo.contributions where user_id=uid;
-end $;
+end $$;
 revoke all on function public.delete_my_ev_geo_history() from public,anon,authenticated;
 grant execute on function public.delete_my_ev_geo_history() to authenticated;
 commit;
