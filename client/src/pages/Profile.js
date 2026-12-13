@@ -26,6 +26,19 @@ const Profile = () => {
   const { user, updateAvatar } = useAuth();
   const { themeName, setThemeName } = useTheme();
   const [profile, setProfile] = useState(null);
+  const [savingMenu,setSavingMenu]=useState(false);
+  const saveMenu=async(key,value)=>{
+    if(!user || profile?.user_id!==user.id || savingMenu || !['show_map','show_sinaletica'].includes(key))return;
+    setSavingMenu(true);
+    try{
+      const {data,error}=await supabase.from('profiles').update({[key]:value}).eq('id',profile.id).eq('user_id',user.id).select(key).single();
+      if(error)throw error;
+      setProfile(p=>({...p,[key]:data[key]}));
+      window.dispatchEvent(new CustomEvent('menu-preference-changed',{detail:{userId:user.id,key,value:data[key]}}));
+      toast.success('Menu atualizado.');
+    }catch{toast.error('Não foi possível salvar a preferência.');}
+    finally{setSavingMenu(false);}
+  };
   const [savingRanking, setSavingRanking] = useState(false);
   const saveRanking = async (enabled) => {
     if (!user || !profile?.id || profile.user_id !== user.id || savingRanking) return;
@@ -765,6 +778,11 @@ const Profile = () => {
 
         <Card>
           <CardTitle>Ajustes</CardTitle>
+          <div style={{marginBottom:16}}>
+            <strong>Recursos opcionais do menu</strong>
+            { [['show_sinaletica','Sinalética'],['show_map','Mapa']].map(([key,label])=><label key={key} style={{display:'block',marginTop:10}}><input type="checkbox" checked={profile?.[key]===true} disabled={savingMenu || typeof profile?.[key]!=='boolean'} onChange={e=>saveMenu(key,e.target.checked)}/> Exibir {label}</label>)}
+            <p>Ocultar o mapa não altera sua participação geográfica.</p>
+          </div>
           <div style={{marginBottom:16}}>
             <label><input type="checkbox" checked={profile?.ranking_enabled === true} disabled={savingRanking || typeof profile?.ranking_enabled !== 'boolean'} onChange={e => saveRanking(e.target.checked)} /> <strong>Participar dos rankings</strong></label>
             <p>Ao desativar, seus resultados não aparecem em nenhum ranking e você acompanha apenas suas próprias estatísticas, sem visualizar a classificação dos demais.</p>
