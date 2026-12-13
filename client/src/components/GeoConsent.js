@@ -28,19 +28,30 @@ export default function GeoConsent({invite=false}) {
   } catch(e){setError('Não foi possível salvar sua escolha. Tente novamente.');}
   finally{setBusy(false);}
  }
- return <section style={{padding:16,border:'1px solid var(--app-border)',borderRadius:12,background:'var(--app-card)',color:'var(--app-text)'}}>
- <h3>O EV conecta o mundo</h3>
- <p>Autorize sua região aproximada durante o registro de EVs para construir seu mapa pessoal e contribuir para a pesquisa grupal. O mapa coletivo não exibe sua identidade. Nenhum endereço ou coordenada exata será armazenado. Somente participantes autorizados podem visualizar o mapa coletivo. Se desativar a participação, suas contribuições deixam de integrar o mapa coletivo e você perde acesso aos dados coletivos, mas mantém acesso ao seu histórico pessoal. Você pode alterar sua escolha no Perfil a qualquer momento. A localização depende da permissão e disponibilidade do navegador; sem localização, o EV será registrado normalmente.</p>
- <p>Participação: {pref.enabled?'ativada':'desativada'}</p>
- {pref.enabled?<button disabled={busy} onClick={()=>save(false)}>Desativar geolocalização</button>:<button disabled={busy} onClick={()=>save(true)}>Participar e continuar</button>}
- {invite && !pref.enabled && <button disabled={busy} onClick={()=>save(false)}>Continuar sem compartilhar localização</button>}
- {!invite && <button disabled={busy} onClick={async()=>{
+ const buttonStyle={padding:'12px 16px',borderRadius:10,font:'inherit',fontWeight:600,cursor:busy?'wait':'pointer',minHeight:44,border:'1px solid var(--app-border)'};
+ const primary={...buttonStyle,background:'#236b49',color:'#fff',borderColor:'#236b49'};
+ const secondary={...buttonStyle,background:'var(--app-card)',color:'var(--app-text)'};
+ return <section aria-labelledby="geo-consent-title" style={{padding:'clamp(16px,4vw,24px)',marginBottom:16,border:'1px solid var(--app-border)',borderRadius:16,background:'var(--app-card)',color:'var(--app-text)',lineHeight:1.6}}>
+ <h3 id="geo-consent-title" style={{margin:'0 0 10px',fontSize:20}}>O EV conecta o mundo</h3>
+ <p>Participe da pesquisa geográfica e acompanhe a distribuição dos EVs no mundo.</p>
+ <ul style={{paddingLeft:20,margin:'12px 0'}}>
+ <li>Registramos somente regiões aproximadas, nunca endereços ou coordenadas exatas.</li>
+ <li>O mapa coletivo não exibe sua identidade e é acessível somente a participantes.</li>
+ <li>Você pode desativar a participação no Perfil. Seu histórico pessoal será preservado, mas você perderá acesso ao mapa coletivo.</li>
+ </ul>
+ <p style={{fontSize:14}}>Sem permissão ou localização disponível, seus EVs continuam sendo registrados normalmente.</p>
+ {!invite && <p><strong>Participação:</strong> {pref.enabled?'ativada':'desativada'}</p>}
+ <div style={{display:'flex',flexWrap:'wrap',gap:10,marginTop:16}}>
+ {pref.enabled?<button type="button" style={secondary} disabled={busy} onClick={()=>save(false)}>Desativar participação</button>:<button type="button" style={primary} disabled={busy} onClick={()=>save(true)}>{busy?'Salvando...':'Participar e continuar'}</button>}
+ {invite && !pref.enabled && <button type="button" style={secondary} disabled={busy} onClick={()=>save(false)}>Continuar sem participar</button>}
+ {!invite && <button type="button" style={secondary} disabled={busy} onClick={async()=>{
  if(!window.confirm('Excluir definitivamente seu histórico geográfico, preservando os EVs?')) return;
  setBusy(true);setError('');
  try {const {error}=await supabase.rpc('delete_my_ev_geo_history');if(error)throw error;window.dispatchEvent(new Event('ev-geo-preference-changed'));}
  catch(e){setError('Não foi possível excluir o histórico.');}
  finally{setBusy(false);}
  }}>Excluir meu histórico geográfico</button>}
+ </div>
  {error && <p role="alert">{error}</p>}
  </section>;
 }
