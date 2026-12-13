@@ -21,11 +21,11 @@ export default function GeoConsent({invite=false}) {
  async function save(enabled){
   setBusy(true);setError('');setNotice('');
   try {
-   if(enabled && !(await requestGeoCell(setError)))return;
    const {error}=await supabase.rpc('set_ev_geo_preference',{p_enabled:enabled,p_version:'2026-12-v4'});
    if(error) throw error;
    setPref(p=>({...p,enabled,decided:true,version:'2026-12-v4'}));
    window.dispatchEvent(new Event('ev-geo-preference-changed'));
+   if(enabled) void requestGeoCell();
   } catch(e){setError('Não foi possível salvar sua escolha. Tente novamente.');}
   finally{setBusy(false);}
  }
@@ -36,7 +36,7 @@ export default function GeoConsent({invite=false}) {
  <h3 id="geo-consent-title" style={{margin:'0 0 10px',fontSize:20}}>O EV conecta o mundo</h3>
  <p>Participe da pesquisa geográfica e acompanhe a distribuição dos EVs no mundo.</p>
  <ul style={{paddingLeft:20,margin:'12px 0'}}>
- <li>O navegador solicita a localização ao participar. No registro de EVs, enviamos somente regiões aproximadas de 5° × 5°, nunca endereços ou coordenadas exatas.</li>
+ <li>O navegador pode solicitar a localização ao participar ou ao registrar um EV. A adesão não depende de obter a localização imediatamente. No registro de EVs, enviamos somente regiões aproximadas de 5° × 5°, nunca endereços ou coordenadas exatas.</li>
  <li>O mapa coletivo é acessível somente a participantes e mostra contagens por região, mesmo quando há apenas um participante. Não exibe nomes ou aliases, mas informações externas podem permitir inferências sobre sua participação. Ao aderir, você autoriza a inclusão do seu histórico geográfico existente.</li>
  <li>Você pode desativar a participação no Perfil. Suas contribuições sairão do mapa coletivo. Seu histórico pessoal será preservado, mas você perderá acesso ao mapa coletivo.</li>
  </ul>
