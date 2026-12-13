@@ -23,7 +23,7 @@ const AuthBtn = styled(NavLink)`border:1px solid var(--app-border);`;
 const MobileMenu = styled.div`display:none; @media(max-width:1000px){display:block;}`;
 const MobileMenuBtn = styled.button`font:inherit; background:var(--app-card); color:var(--app-accent); border:1px solid var(--app-border); border-radius:calc(10px * var(--app-roundness, 1)); padding:9px; cursor:pointer;`;
 const MobileMenuContent = styled.div`position:absolute; top:80px; right:0; left:0; background:var(--app-card); border-bottom:1px solid var(--app-border); display:${p=>p.open?'flex':'none'}; flex-direction:column; padding:16px; gap:6px;`;
-const BottomNav = styled.div`display:none; @media(max-width:1000px){display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:fixed; bottom:0; left:0; right:0; background:var(--app-card); border-top:1px solid var(--app-border); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -4px 20px #183c3710; & a{text-align:center; font-size:12px; padding:8px 2px;}}`;
+const BottomNav = styled.div`display:none; @media(max-width:1000px){display:grid; grid-template-columns:repeat(${p=>p.count},minmax(0,1fr)); position:fixed; bottom:0; left:0; right:0; background:var(--app-card); border-top:1px solid var(--app-border); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -4px 20px #183c3710; & a{text-align:center; font-size:12px; padding:8px 2px;}}`;
 const avatars = [
   '👤', '👨', '👩', '🧑', '👨‍🦰', '👩‍🦰', '👨‍🦱', '👩‍🦱',
   '👨‍🦲', '👩‍🦲', '👨‍🦳', '👩‍🦳', '👴', '👵', '🧓', '👶'
@@ -112,6 +112,14 @@ const Navbar = () => {
     navigate('/');
   };
 
+  const showMap=profile?.user_id===user?.id && profile?.show_map===true;
+  const showSinaletica=profile?.user_id===user?.id && profile?.show_sinaletica===true;
+  const bottomLinks=[['/dashboard','⚡ EV'],...(showSinaletica?[['/sinaletica','🌀 Sinalética']]:[]),['/estatisticas','Progresso'],...(showMap?[['/mapa','Mapa']]:[]),['/profile','Perfil']];
+  useEffect(()=>{
+    const update=e=>{if(e.detail?.userId===user?.id && ['show_map','show_sinaletica'].includes(e.detail.key))setProfile(p=>p?.user_id===user.id?{...p,[e.detail.key]:e.detail.value}:p);};
+    window.addEventListener('menu-preference-changed',update);
+    return ()=>window.removeEventListener('menu-preference-changed',update);
+  },[user?.id]);
   const isActive = (path) => location.pathname === path;
 
   // Função para fechar o menu mobile quando um link é clicado
@@ -142,13 +150,13 @@ const Navbar = () => {
             <NavLink to="/dashboard" active={isActive('/dashboard')}>
               ⚡ EV
             </NavLink>
-            <NavLink to="/sinaletica" active={isActive('/sinaletica')}>
+            {showSinaletica && <NavLink to="/sinaletica" active={isActive('/sinaletica')}>
               🌀 Sinalética
-            </NavLink>
+            </NavLink>}
             <NavLink to="/estatisticas" active={isActive('/estatisticas')}>
               Progresso
             </NavLink>
-            <NavLink to="/mapa" active={isActive('/mapa')}>Mapa</NavLink>
+            {showMap && <NavLink to="/mapa" active={isActive('/mapa')}>Mapa</NavLink>}
             {profile?.user_id === user?.id && profile?.ranking_enabled === true && (isAdmin || leaderboardVisible) && (
               <NavLink to="/leaderboard" active={isActive('/leaderboard')}>
                 Ranking
@@ -197,11 +205,11 @@ const Navbar = () => {
               <NavLink to="/dashboard" active={isActive('/dashboard')} onClick={closeMobileMenu}>
                 ⚡ EV
               </NavLink>
-            <NavLink to="/sinaletica" active={isActive('/sinaletica')} onClick={closeMobileMenu}>
+            {showSinaletica && <NavLink to="/sinaletica" active={isActive('/sinaletica')} onClick={closeMobileMenu}>
                 🌀 Sinalética
-              </NavLink>
+              </NavLink>}
             <NavLink to="/estatisticas" active={isActive('/estatisticas')} onClick={closeMobileMenu}>Progresso</NavLink>
-            <NavLink to="/mapa" active={isActive('/mapa')} onClick={closeMobileMenu}>Mapa</NavLink>
+            {showMap && <NavLink to="/mapa" active={isActive('/mapa')} onClick={closeMobileMenu}>Mapa</NavLink>}
               {profile?.user_id === user?.id && profile?.ranking_enabled === true && (isAdmin || leaderboardVisible) && (
                 <NavLink to="/leaderboard" active={isActive('/leaderboard')} onClick={closeMobileMenu}>
                   Ranking
@@ -229,7 +237,7 @@ const Navbar = () => {
               <LogoutBtn onClick={() => { closeMobileMenu(); handleLogout(); }}>Sair</LogoutBtn>
             </MobileMenuContent>
           </MobileMenu>
-          <BottomNav>{[['/dashboard','⚡ EV'],['/sinaletica','🌀 Sinalética'],['/estatisticas','Progresso'],['/mapa','Mapa'],['/profile','Perfil']].map(([path,label]) => <NavLink key={path} to={path} active={isActive(path)} onClick={closeMobileMenu}>{label}</NavLink>)}</BottomNav>
+          <BottomNav count={bottomLinks.length}>{bottomLinks.map(([path,label]) => <NavLink key={path} to={path} active={isActive(path)} onClick={closeMobileMenu}>{label}</NavLink>)}</BottomNav>
         </>
       ) : (
         <AuthButtons>
