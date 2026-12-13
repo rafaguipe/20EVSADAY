@@ -25,7 +25,7 @@ export async function captureEVCell(onFailure=()=>{}){
  try {
   const {data,error}=await supabase.rpc('get_ev_geo_preference');
   if(error||!data){onFailure('Não foi possível consultar a participação geográfica.');return null;}
-  if(!data.enabled||data.version!=='2026-12-v4')return null;
+  if(!data.enabled||data.version!=='2026-12-v5')return null;
   if(navigator.permissions?.query){
    try {
     const permission=await navigator.permissions.query({name:'geolocation'});
@@ -48,6 +48,7 @@ export async function saveEVCell(evId,cellPromise){
   const {data,error}=await supabase.rpc('record_ev_geo_checked',{
    p_ev_id:evId,p_lat_cell:cell.lat,p_lon_cell:cell.lon
   });
+  if(!error && data===true) window.dispatchEvent(new Event('ev-geo-preference-changed'));
   return !error && data===true;
  }catch{return false;}
 }
