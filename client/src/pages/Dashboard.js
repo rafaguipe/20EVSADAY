@@ -12,13 +12,13 @@ import { Link } from 'react-router-dom';
 import EVReminder from '../components/EVReminder';
 
 const Container = styled.div`
-  max-width: 1000px; margin: auto; padding: 24px 16px 80px;
+  width: 100%; max-width: 760px; box-sizing: border-box; margin: auto; padding: 24px 16px 80px;
   color: var(--app-text); background: var(--app-bg);
   font-family: var(--app-font);
 `;
 const Title = styled.h1`font-size: 26px; text-align: center; margin: 16px 0; font-weight: 650;`;
-const Grid = styled.div`display: grid; grid-template-columns: minmax(0, 560px); justify-content:center; gap: 16px; @media(max-width: 700px){grid-template-columns: 1fr;}`;
-const Card = styled.section`background: var(--app-card); border: 1px solid var(--app-border); border-radius: calc(20px * var(--app-roundness, 1)); padding: 22px; min-width: 0;`;
+const Grid = styled.div`display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;`;
+const Card = styled.section`background: var(--app-card); border: 1px solid var(--app-border); border-radius: calc(20px * var(--app-roundness, 1)); padding: clamp(12px, 3vw, 22px); min-width: 0; width: 100%; box-sizing: border-box;`;
 const CardTitle = styled.h2`font-size: 18px; margin: 0 0 16px; color: var(--app-text);`;
 const Form = styled.form`display: grid; gap: 16px;`;
 const FormGroup = styled.div`display: grid; gap: 8px;`;
@@ -35,7 +35,7 @@ const EscalaNota = styled.div`display: flex; align-items: center; gap: 10px;`;
 const NotaBadge = styled.span`font-weight: 650; white-space: nowrap;`;
 const EscalaDescricao = styled.p`margin: 0; font-size: 13px;`;
 const Hero = styled(Card)`text-align:center; margin-bottom: 16px; display:grid; justify-items:center; gap:12px;`;
-const SummaryGrid = styled.div`display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:480px;gap:8px;`;
+const SummaryGrid = styled.div`display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:none;gap:8px;`;
 const SummaryItem = styled.div`display:grid;gap:5px;min-width:0;padding:12px 4px;background:var(--app-bg);border:1px solid var(--app-border);border-radius:calc(12px * var(--app-roundness,1));strong{font-size:clamp(17px,4vw,24px);font-variant-numeric:tabular-nums;}span{font-size:12px;line-height:1.35;overflow-wrap:anywhere;}`;
 const ActionLink = styled(Link)`display:block; text-align:center; border:1px solid var(--app-accent); color:var(--app-accent); padding:14px; border-radius:calc(12px * var(--app-roundness, 1)); font-weight:650; text-decoration:none; width:100%; max-width:340px; box-sizing:border-box;`;
 const escalaAutoqualificacao = [
