@@ -518,6 +518,7 @@ const Estatisticas = () => {
         </StatCard>
       </StatsGrid>
 
+
       {loading && (
         <LoadingText>CARREGANDO ESTATÍSTICAS...</LoadingText>
       )}

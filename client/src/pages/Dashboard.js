@@ -1,3 +1,5 @@
+import {captureEVCell,saveEVCell} from '../components/evGeo';
+import GeoConsent from '../components/GeoConsent';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 import { useAuth } from '../contexts/AuthContext';
@@ -64,6 +66,7 @@ const escalaAutoqualificacao = [
 const Dashboard = () => {
   const { themeName } = useTheme();
   const { user } = useAuth();
+  const [regionStatus, setRegionStatus] = useState(null);
   const [dailyGoal, setDailyGoal] = useState(20);
   useEffect(() => {
     let active = true;
@@ -207,7 +210,9 @@ const Dashboard = () => {
         return;
       }
       {
-        const { error } = await supabase
+        let locationIssue = '';
+        const cellPromise = captureEVCell(message => { locationIssue = message; });
+        const { data: savedEV, error } = await supabase
           .from('evs')
           .insert([
             {
@@ -216,9 +221,24 @@ const Dashboard = () => {
               notes: formData.notes,
               created_at: new Date().toISOString()
             }
-          ]);
+          ]).select('id').single();
 
         if (error) throw error;
+        setRegionStatus({id:savedEV.id, owner:user.id, text:'EV salvo. Verificando região…'});
+        void saveEVCell(savedEV?.id, cellPromise).then(confirmed => {
+          const text = confirmed ? 'Região salva. Consulte Progresso → Meu histórico geográfico.'
+            : locationIssue ? 'EV salvo sem região. ' + locationIssue
+            : confirmed === false ? 'EV salvo. Região não confirmada. Confira em Progresso.' : '';
+          setRegionStatus(previous => previous?.id === savedEV.id ? {...previous, text} : previous);
+          if (confirmed) {
+            window.dispatchEvent(new Event('ev-geo-preference-changed'));
+            toast.success('Região salva no mapa pessoal em Progresso.');
+          } else if (confirmed === false || locationIssue) {
+            toast(locationIssue
+              ? 'EV salvo sem região. ' + locationIssue
+              : 'EV salvo. Não foi possível confirmar a região. Confira em Progresso.', {duration: 6500});
+          }
+        });
         setPlayCoinSound(true);
         
         // Verificar se é o primeiro EV e atribuir badge de Iniciante Consciencial
@@ -569,6 +589,7 @@ const Dashboard = () => {
 
   return (
     <Container>
+      <GeoConsent invite />
       <EVReminder />
       <Title>Sua prática de hoje</Title>
       
@@ -631,6 +652,9 @@ const Dashboard = () => {
               {loading ? 'Registrando...' : 'Registrar EV'}
             </SubmitButton>
           </Form>
+          {regionStatus?.owner === user?.id && regionStatus?.text && (
+            <p role="status" style={{lineHeight:1.5}}>{regionStatus.text}</p>
+          )}
           
           <EscalaSection>
             <EscalaTitle>Escala de Autoqualificação do EV</EscalaTitle>
@@ -679,6 +703,7 @@ const Dashboard = () => {
           setPlayVictorySound(false);
         }}
       />
+
     </Container>
   );
 };

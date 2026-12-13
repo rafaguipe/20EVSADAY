@@ -1,0 +1,15 @@
+-- Fresh database only. Run from psql with reviewed connection and explicit approval.
+\set ON_ERROR_STOP on
+DO $$ BEGIN
+ IF to_regnamespace('ev_geo') IS NOT NULL THEN RAISE EXCEPTION 'Existing installation: inspect first'; END IF;
+END $$;
+\ir world-map-proposed.sql
+\ir world-map-consent-proposed.sql
+\ir world-map-queries-proposed.sql
+\ir world-map-release-proposed.sql
+\ir world-map-invalidation-fix.sql
+\ir world-map-refresh-proposed.sql
+\ir world-map-rounding-fix.sql
+\ir world-map-empty-delete-fix.sql
+\ir world-map-confirm.sql
+\ir world-map-cron-proposed.sql
