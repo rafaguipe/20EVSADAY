@@ -1,5 +1,4 @@
 import {captureEVCell,saveEVCell} from '../components/evGeo';
-import CollectiveEVMap from '../components/CollectiveEVMap';
 import GeoConsent from '../components/GeoConsent';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
@@ -685,7 +684,7 @@ const Dashboard = () => {
           setPlayVictorySound(false);
         }}
       />
-    <CollectiveEVMap />
+
     </Container>
   );
 };
