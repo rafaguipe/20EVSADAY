@@ -112,11 +112,12 @@ const Navbar = () => {
     navigate('/');
   };
 
+  const showExplorer=(process.env.REACT_APP_SUPABASE_URL === 'https://pemitpmighbwlsapgtcy.supabase.co') && profile?.user_id===user?.id && profile?.show_explorer===true;
   const showMap=profile?.user_id===user?.id && profile?.show_map===true;
   const showSinaletica=profile?.user_id===user?.id && profile?.show_sinaletica===true;
-  const bottomLinks=[['/dashboard','⚡ EV'],...(showSinaletica?[['/sinaletica','🌀 Sinalética']]:[]),['/estatisticas','Progresso'],...(showMap?[['/mapa','Mapa']]:[]),['/profile','Perfil']];
+  const bottomLinks=[['/dashboard','⚡ EV'],...(showSinaletica?[['/sinaletica','🌀 Sinalética']]:[]),['/estatisticas','Progresso'],...(showMap?[['/mapa','Mapa']]:[]),...(showExplorer?[['/explorer','Explorer']]:[]),['/profile','Perfil']];
   useEffect(()=>{
-    const update=e=>{if(e.detail?.userId===user?.id && ['show_map','show_sinaletica'].includes(e.detail.key))setProfile(p=>p?.user_id===user.id?{...p,[e.detail.key]:e.detail.value}:p);};
+    const update=e=>{if(e.detail?.userId===user?.id && ['show_map','show_sinaletica','show_explorer'].includes(e.detail.key))setProfile(p=>p?.user_id===user.id?{...p,[e.detail.key]:e.detail.value}:p);};
     window.addEventListener('menu-preference-changed',update);
     return ()=>window.removeEventListener('menu-preference-changed',update);
   },[user?.id]);
@@ -156,6 +157,7 @@ const Navbar = () => {
             <NavLink to="/estatisticas" active={isActive('/estatisticas')}>
               Progresso
             </NavLink>
+            {showExplorer && <NavLink to="/explorer" active={isActive('/explorer')} onClick={closeMobileMenu}>EV Explorer</NavLink>}
             {showMap && <NavLink to="/mapa" active={isActive('/mapa')}>Mapa</NavLink>}
             {profile?.user_id === user?.id && profile?.ranking_enabled === true && (isAdmin || leaderboardVisible) && (
               <NavLink to="/leaderboard" active={isActive('/leaderboard')}>
@@ -209,6 +211,7 @@ const Navbar = () => {
                 🌀 Sinalética
               </NavLink>}
             <NavLink to="/estatisticas" active={isActive('/estatisticas')} onClick={closeMobileMenu}>Progresso</NavLink>
+            {showExplorer && <NavLink to="/explorer" active={isActive('/explorer')} onClick={closeMobileMenu}>EV Explorer</NavLink>}
             {showMap && <NavLink to="/mapa" active={isActive('/mapa')} onClick={closeMobileMenu}>Mapa</NavLink>}
               {profile?.user_id === user?.id && profile?.ranking_enabled === true && (isAdmin || leaderboardVisible) && (
                 <NavLink to="/leaderboard" active={isActive('/leaderboard')} onClick={closeMobileMenu}>
