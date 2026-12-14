@@ -28,7 +28,7 @@ const Profile = () => {
   const [profile, setProfile] = useState(null);
   const [savingMenu,setSavingMenu]=useState(false);
   const saveMenu=async(key,value)=>{
-    if(!user || profile?.user_id!==user.id || savingMenu || !['show_map','show_sinaletica'].includes(key))return;
+    if(!user || profile?.user_id!==user.id || savingMenu || !['show_map','show_sinaletica','show_explorer'].includes(key))return;
     setSavingMenu(true);
     try{
       const {data,error}=await supabase.from('profiles').update({[key]:value}).eq('id',profile.id).eq('user_id',user.id).select(key).single();
@@ -780,7 +780,7 @@ const Profile = () => {
           <CardTitle>Ajustes</CardTitle>
           <div style={{marginBottom:16}}>
             <strong>Recursos opcionais do menu</strong>
-            { [['show_sinaletica','Sinalética'],['show_map','Mapa']].map(([key,label])=><label key={key} style={{display:'block',marginTop:10}}><input type="checkbox" checked={profile?.[key]===true} disabled={savingMenu || typeof profile?.[key]!=='boolean'} onChange={e=>saveMenu(key,e.target.checked)}/> Exibir {label}</label>)}
+            { [['show_sinaletica','Sinalética'],['show_map','Mapa'],...(process.env.REACT_APP_SUPABASE_URL === 'https://pemitpmighbwlsapgtcy.supabase.co'?[['show_explorer','EV Explorer']]:[])].map(([key,label])=><label key={key} style={{display:'block',marginTop:10}}><input type="checkbox" checked={profile?.[key]===true} disabled={savingMenu || typeof profile?.[key]!=='boolean'} onChange={e=>saveMenu(key,e.target.checked)}/> Exibir {label}</label>)}
             <p>Ocultar o mapa não altera sua participação geográfica.</p>
           </div>
           <div style={{marginBottom:16}}>
