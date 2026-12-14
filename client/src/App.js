@@ -16,6 +16,7 @@ import Profile from './pages/Profile';
 import Dev from './pages/Dev';
 import Estatisticas from './pages/Estatisticas';
 import Mapa from './pages/Mapa';
+import Explorer from './pages/Explorer';
 import GeoTerms from './pages/GeoTerms';
 import LoadingSpinner from './components/LoadingSpinner';
 import Sinaletica from './pages/Sinaletica';
@@ -173,6 +174,7 @@ function App() {
                 } 
               />
               <Route path="/termos-geograficos" element={<GeoTerms />} />
+              {process.env.REACT_APP_SUPABASE_URL === 'https://pemitpmighbwlsapgtcy.supabase.co' && <Route path="/explorer" element={<ProtectedRoute><Explorer /></ProtectedRoute>} />}
               <Route path="/mapa" element={<ProtectedRoute><Mapa /></ProtectedRoute>} />
               <Route 
                 path="/profile" 
