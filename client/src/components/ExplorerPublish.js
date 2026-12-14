@@ -10,6 +10,10 @@ export default function ExplorerPublish(){
  const select=(key,label,options)=><label>{label}<select value={a[key]??''} onChange={e=>field(key,key==='difficulty'?Number(e.target.value):e.target.value)}>{options.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>;
  const suitability=[['desconhecido','Não sei'],['sim','Sim'],['nao','Não']];
  async function publish(e){e.preventDefault();await run(async()=>{
+ if(!title.trim())throw new Error('Informe o título.');
+ if(!photo)throw new Error('Selecione uma fotografia e aguarde a compressão.');
+ if(!loc)throw new Error('Capture o GPS e aguarde a confirmação.');
+ if(!consent)throw new Error('Autorize o compartilhamento das coordenadas e da fotografia.');
  const access_details=validateExplorerAccess(a,{publish:true});
  if(!photo||!loc||!consent)throw new Error('Fotografia, GPS e consentimento são necessários.');
  const {data,error}=await supabase.auth.getSession();if(error||!data.session)throw new Error('Entre novamente.');
@@ -32,5 +36,6 @@ export default function ExplorerPublish(){
  {a.hoursType==='restrito'&&<label>Horários<input maxLength={300} required value={a.hours} onChange={e=>field('hours',e.target.value)}/></label>}
  <label>Orientações<textarea maxLength={1000} value={a.directions} onChange={e=>field('directions',e.target.value)}/></label>
  {['publico','pago'].includes(a.access)?<><label><input type="checkbox" checked={a.confirmed} onChange={e=>field('confirmed',e.target.checked)}/>Confirmo acesso público e respeito à privacidade.</label><label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Autorizo compartilhar fotografia, relato e coordenadas exatas com usuários autenticados.</label></>:<p>Este local não pode ser publicado.</p>}
- <button disabled={!photo||!loc||!consent||!a.confirmed||!['publico','pago'].includes(a.access)} type="submit">Publicar</button></fieldset><p role="status">{msg}</p></form>;
+ <button type="submit">Publicar</button>
+ <p>Antes de publicar:</p><ul>{[[title.trim(),'Título'],[photo,'Fotografia processada'],[loc,'GPS capturado'],[a.difficulty>=1&&a.difficulty<=5,'Dificuldade'],[['publico','pago'].includes(a.access),'Acesso público'],[a.confirmed,'Confirmação de acesso'],[consent,'Consentimento de compartilhamento'],[a.hoursType!=='restrito'||a.hours.trim(),'Horários']].map(([ok,label])=><li key={label}>{ok?'✓':'Pendente:'} {label}</li>)}</ul></fieldset><p role="status">{msg}</p></form>;
 }
